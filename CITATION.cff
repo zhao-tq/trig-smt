@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the research draft using the preferred citation below."
+title: "Exact and Approximate Satisfiability of Univariate Trigonometric Constraints"
+authors:
+  - family-names: Zhao
+    given-names: Tianqi
+    affiliation: Zhongguancun Laboratory
+  - family-names: Zhao
+    given-names: Yuxiang
+    affiliation: School of Computer Science, Wuhan University
+  - family-names: Gan
+    given-names: Ting
+    affiliation: School of Computer Science, Wuhan University
+preferred-citation:
+  type: unpublished
+  title: "Exact and Approximate Satisfiability of Univariate Trigonometric Constraints"
+  authors:
+    - family-names: Zhao
+      given-names: Tianqi
+    - family-names: Zhao
+      given-names: Yuxiang
+    - family-names: Gan
+      given-names: Ting
+  notes: Research draft

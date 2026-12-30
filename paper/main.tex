@@ -1,0 +1,1933 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25.5mm,top=24mm,bottom=24mm,footskip=11mm]{geometry}
+\usepackage{microtype,enumitem,tikz,booktabs}
+\usepackage{hyperref}
+\definecolor{inklink}{HTML}{184D69}
+\definecolor{curve}{HTML}{026B60}
+\definecolor{guide}{HTML}{829FAF}
+\definecolor{navy}{HTML}{183348}
+\hypersetup{colorlinks=true,allcolors=inklink,
+ pdftitle={Exact and Approximate Satisfiability of Univariate Trigonometric Constraints},
+ pdfauthor={Tianqi Zhao, Yuxiang Zhao, Ting Gan},bookmarksnumbered=true}
+\newcommand{\class}{\mathcal T}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ii}{\mathrm i}
+\setlist[enumerate]{leftmargin=2em,topsep=4pt,itemsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\UNSAT}{\mathsf{UNSAT}}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\dist}{\operatorname{dist}}
+\begin{document}
+\newcommand{\weak}{\delta\text{-}\SAT}
+
+\begin{center}
+{\LARGE\bfseries Exact and Approximate Satisfiability\\[3pt] of Univariate Trigonometric Constraints\par}
+\vspace{9pt}
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+  {\large Tianqi Zhao\textsuperscript{1}} &
+  {\large Yuxiang Zhao\textsuperscript{2}} &
+  {\large Ting Gan\textsuperscript{2}} \\[2pt]
+  \small\href{mailto:zhaotq@zgclab.edu.cn}{\texttt{zhaotq@zgclab.edu.cn}} &
+  \small\href{mailto:yuxiangzhao@whu.edu.cn}{\texttt{yuxiangzhao@whu.edu.cn}} &
+  \small\href{mailto:ganting@whu.edu.cn}{\texttt{ganting@whu.edu.cn}}
+\end{tabular*}\par
+\vspace{5pt}
+{\small
+\textsuperscript{1}Zhongguancun Laboratory, Beijing, China\\
+\textsuperscript{2}School of Computer Science, Wuhan University, Wuhan, China\par}
+\end{center}
+\begin{abstract}
+We study whether a polynomial in one real variable and finitely many
+sine and cosine values can be negative or zero. For a single polynomial
+phase \(q(x)\), we decide both questions for \(P(x,\sin q(x),\cos q(x))\)
+without any degree bound. Both problems are undecidable for
+a fixed list of monomial phases even when the output uses only
+sines and is quadratic in the explicit variable \(x\). For strict negativity on the real line, this degree bound is
+sharp. We give uniform \(\delta\)-complete procedures on unbounded
+domains whenever the explicit degree is at most \(2h\), where \(h\)
+is the minimum gap between distinct monomial exponents. The proof
+approximates moving phase targets to within \(o(x^{-h})\) along a
+sequence tending to infinity. In this range the distance to the target
+is computable and equals the supremum of margins provable by
+semialgebraic inductive invariants on the nonnegative ray. Without a
+degree bound, approximate decisions become undecidable. The supremum
+remains computable, whereas the true distance can be any right-c.e.\
+real in the unit interval. These separations also occur in fixed
+time-varying linear systems.
+\end{abstract}
+
+\section{Introduction}
+Consider a program with one real input \(x\). It evaluates several
+sines and cosines and combines the results with \(x\) by polynomial
+arithmetic. Can the output be negative? Can it vanish?
+Even when the program has no branches and the trigonometric calls
+are never nested, the answer depends on how their arguments are related.
+
+For example, a program using \(\sin x,\cos x,\sin(2x)\) and
+\(\cos(3x)\) has only one underlying angle. The addition formulas
+express every reading as a polynomial in \(\sin x\) and \(\cos x\).
+We show that both questions are decidable in this setting, even if
+the angle is replaced by an arbitrary rational polynomial \(q(x)\)
+and the output has unrestricted degree in \(x\). In contrast, a fixed
+list of powers \(x^j\) as arguments suffices to encode an undecidable
+problem. The encoding uses only sines and an output quadratic in the
+explicit input \(x\).
+
+What changes if a solver may report an approximate witness?
+Consider the output
+\[
+                    g(x)=(x\sin x-1)^2+\sin^2 x .
+\]
+The two squares cannot vanish together. Yet every sufficiently late
+positive half-period contains a point where \(x\sin x=1\), and there
+\(g(x)=1/x^2\). Thus \(g\) comes arbitrarily close to zero.
+Multiplying by a positive polynomial preserves the zero set, but
+\[
+              (1+x^2)g(x)=1+\big((1+x^2)\sin x-x\big)^2
+\]
+stays at least one unit from zero. We show that such a rescaling
+can even turn a family with decidable approximate queries into one
+with undecidable approximate queries. To explain this phenomenon we
+study the distance from the range of the output to the target.
+
+\subsection{Main results}
+We consider one atom at a time, either \(f(x)<0\) or \(f(x)=0\),
+with \(x\) ranging over \(E=\R\) or \(E=[0,\infty)\). All input
+polynomials have rational coefficients. We first allow a general
+polynomial argument shared by sine and cosine.
+
+\begin{theorem}[Exact satisfiability with a common phase]\label{main:common}
+Given \(q\in\Q[X]\) and \(P\in\Q[X,S,C]\), let
+\[
+                 f(x)=P\big(x,\sin q(x),\cos q(x)\big).
+\]
+Strict negativity and root existence are decidable on both domains
+and on compact intervals with rational endpoints. There is no degree
+bound on \(P\) or \(q\). The same holds for any finite list of polynomial
+phases whose span over \(\Q\) has dimension at most one.
+\end{theorem}
+
+For the remaining results we allow distinct monomial phases. For a
+finite nonempty set \(J\) of positive integers write
+\[
+ Z_j(x)=(\sin(x^j),\cos(x^j)),\qquad
+ Z(x)=(Z_j(x))_{j\in J},\qquad f(x)=P(x,Z(x)).
+\]
+The \emph{explicit degree} is \(\deg_X P\), computed before substituting
+the trigonometric values. Write \(\class_d\) for these inputs with
+explicit degree at most \(d\), and \(\class=\bigcup_d\class_d\).
+The powers \(j\) and the degrees in the phase coordinates are unrestricted.
+We call an input \emph{sine-only} if \(P\) ignores every cosine coordinate.
+
+\begin{theorem}[Exact satisfiability with monomial phases]\label{main}
+On both domains strict satisfiability in \(\class_2\) is
+\(\Sigma^0_1\)-complete and root existence is \(\Sigma^0_1\)-hard.
+Both lower bounds hold for one fixed sine-only integer polynomial
+with one natural number parameter and
+\(J=\{1,2\}\cup\{102,\ldots,137\}\).
+Strict satisfiability in \(\class_1\) is decidable on \(\R\).
+\end{theorem}
+
+Thus two is the least explicit degree giving undecidability of
+strict satisfiability on the full line. The number of phases presents
+a different question. Theorems~\ref{main:common} and~\ref{main} place
+the least number of distinct monomial phases needed for either
+undecidability result between \(2\) and \(38\). The case of two
+phases remains open.
+
+\paragraph{Approximate decisions.}
+For rational \(\delta>0\), a \(\delta\)-complete procedure may certify
+that the original atom is unsatisfiable or report that the weakened
+atom is satisfiable~\cite{gao}. The weakened tests are \(f<\delta\)
+and \(|f|\le\delta\), respectively. The corresponding distances,
+which we call \emph{margins}, are
+\[
+ D_<(f)=\inf_{x\in E}\max(f(x),0),\qquad
+ D_=(f)=\inf_{x\in E}|f(x)|.
+\]
+For \(|J|\ge2\), let \(h(J)=\min\{|i-j|:i,j\in J,\ i\ne j\}\).
+Set \(h(J)=+\infty\) for a single power.
+
+\begin{theorem}[Unbounded \(\delta\)-decision]\label{main:delta}
+On either domain both margins are uniformly computable and both
+atoms admit uniform \(\delta\)-complete procedures whenever
+\[
+                       \deg_X P\le 2h(J).
+\]
+On each \(\class_d\), computing either margin and solving either
+\(\delta\)-decision problem, even at one fixed positive rational
+tolerance, are equivalent under effective oracle reductions.
+\end{theorem}
+
+This covers all quadratic inputs in Theorem~\ref{main}. For powers
+\(1,3,5\), for instance, the same algorithm handles explicit degree
+four. The gap condition is sufficient and need not be necessary.
+Table~\ref{tab:map} summarizes the results.
+
+\begin{table}[t]
+\centering\small
+\caption{One atom on an unbounded domain. The first row allows any
+common polynomial phase. The other rows use monomial phases.
+The dash marks an open case. The gap row ranges over all \(J\) and
+includes \(\class_2\).}\label{tab:map}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Input & Strict negativity & Root existence & Both \(\delta\)-decisions\\
+\midrule
+One phase, any degree & Decidable & Decidable & Decidable\\
+\(\class_1\) & Decidable on \(\R\) & --- & Decidable\\
+\(\class_2\) & \(\Sigma^0_1\)-complete & \(\Sigma^0_1\)-hard & Decidable\\
+\(\deg_X P\le 2h(J)\) & \(\Sigma^0_1\)-complete & \(\Sigma^0_1\)-hard & Decidable\\
+\(\class\) & \(\Sigma^0_1\)-complete & \(\Sigma^0_1\)-hard & Undecidable\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Distances and inductive proofs.}
+At unrestricted degree a fixed positive polynomial multiplier can
+destroy approximate decidability while preserving every exact solution
+(Corollary~\ref{cor:rescale}). Even an individual input can have a
+noncomputable margin. Recall that a real is \emph{right-c.e.} if
+it is the limit of a computable nonincreasing sequence of rationals.
+
+\begin{theorem}[Spectrum of margins]\label{main:spec}
+For either target on either domain the margins in \([0,1]\) realized
+by \(\class\) are precisely the right-c.e.\ reals in that interval.
+One fixed sine-only polynomial template with a natural number parameter
+and powers at most \(160\) realizes them all, with strictly positive
+output and without ever attaining its infimum.
+\end{theorem}
+
+On the nonnegative ray, view \(x\) as elapsed time \(t\).
+Each pair \(Z_j(t)\) evolves by rotation with angular velocity
+\(jt^{j-1}\). An inductive invariant contains the initial state and
+is closed under forward evolution. Let \(D_{\rm cert}\) be the
+supremum of margins over rational semialgebraic time-dependent
+inductive invariants. Write \(D\) for the true margin. At each time
+relax the phases to independent points of their circles, and let
+\(L\) be the limit of the resulting minimum distance as \(t\to\infty\).
+
+\begin{theorem}[Certified margins]\label{main:cert}
+For every \(f\in\class\) on the nonnegative ray,
+\[
+                 D_{\rm cert}=\min(D,L).
+\]
+This value is uniformly computable. For every nonnegative rational
+bound strictly below it, one can synthesize an invariant with greater
+margin. Allowing invariants definable in any o-minimal expansion of
+the real field leaves the supremum unchanged. If
+\(\deg_X P\le 2h(J)\), then \(D_{\rm cert}=D\).
+At unrestricted degree \(D_{\rm cert}=0\) is compatible with every
+right-c.e.\ value of \(D\) in \([0,1]\).
+\end{theorem}
+
+A linear realization preserves both margins. In particular, one
+fixed time-varying linear system with commuting polynomial matrices
+has undecidable reachability of a fixed hyperplane but computable
+Euclidean clearance for all compact rational semialgebraic initial
+sets and rational semialgebraic target graphs
+(Theorem~\ref{t:systems}).
+
+\subsection{Proof overview}
+\paragraph{One phase and several phases.}
+On an unbounded ray a nonconstant polynomial angle eventually meets
+any continuous bounded choice of target angle modulo \(2\pi\).
+For one phase this reduces the tail to real algebra. On a compact
+interval we use a Laurent polynomial in \(e^{\ii q(x)}\) to confine
+possible multiple roots of a square-free representative to a finite
+list of algebraic candidates (Section~\ref{sec:common}).
+For the lower bounds, Sections~\ref{sec:exact} and~\ref{sec:integer}
+encode an integer tuple in the readings of a single real input.
+The decoder must reject spurious tuples caused by the reflection
+symmetry of sine. An additional, faster phase supplies an approximate
+reciprocal of \(x\), reducing the explicit degree to two.
+Section~\ref{sec:real} uses two further integer coordinates to
+encode rational bounds on a real number.
+
+\paragraph{Why the gap matters.}
+On a bounded interval we can enclose the margin directly. On a tail
+we optimize over independent phases. To justify that relaxation we
+show that the true phases approach moving semialgebraic targets
+simultaneously to within \(o(t^{-h})\) along a sequence, where
+\(h=h(J)<\infty\). At an extremum the first-order angular error
+vanishes. The second-order error is then \(O(t^{2h})o(t^{-h})^2=o(1)\)
+at the largest degree covered by Theorem~\ref{main:delta}.
+Section~\ref{sec:delta} proves this estimate using recurrence on a
+nilmanifold. Section~\ref{sec:cert} shows independently that every
+definable inductive invariant must eventually contain all phase
+assignments. This explains why the same relaxation gives the best
+provable margin even when it underestimates the true one.
+
+\subsection{Related work}
+Richardson~\cite{rich} established undecidability for classes of
+elementary expressions. Laczkovich~\cite{lac03} obtained univariate
+lower bounds using terms \(\sin(x\sin(x^j))\). He later discussed
+unbounded sign and root problems with explicit \(x\) and sines and
+cosines of powers~\cite{lac25}. His conditional results on roots
+without explicit \(x\) and on bounded intervals concern different
+languages or domains. Theorem~\ref{main:common} treats a common
+polynomial phase unconditionally. Theorem~\ref{main} requires no
+nesting, cosine, or transcendental constant in the input.
+For approximate decisions we use the overlap semantics of Gao,
+Avigad and Clarke~\cite{gao} on an unbounded single-atom fragment.
+Our invariant construction is related to orbit cones for continuous
+linear systems~\cite{inv}. The phase speeds here vary with time,
+and our lower bounds leave constant-matrix reachability open.
+
+\section{Trigonometric constraints and approximate decisions}\label{sec:contract}
+For a monomial-phase query the input consists of the rational
+polynomial \(P\), the list of powers \(J\), the domain and a choice
+of atom. The coordinates of \(Z(x)\) abbreviate their trigonometric
+expressions. We weaken only the final scalar test. There is no
+error in the domain, the phase evaluations or the preceding arithmetic.
+For a common polynomial phase one may simply run the exact procedure
+and return \(\weak\) on an exact witness and \(\UNSAT\) otherwise.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Atom & \(\UNSAT\) is legal if & \(\weak\) is legal if\\
+\midrule
+\(f<0\) & \(\forall x\in E,\ f(x)\ge0\) & \(\exists x\in E,\ f(x)<\delta\)\\
+\(f=0\) & \(\forall x\in E,\ f(x)\ne0\) & \(\exists x\in E,\ |f(x)|\le\delta\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+When both labels are legal either may be returned. For example, both
+are legal for \(g=0\) in the introduction at every positive tolerance.
+A margin algorithm returns rational enclosures of arbitrarily small
+prescribed positive width.
+
+\begin{proposition}[Reduction to one quantitative problem]\label{prop:oracle}
+Let a class of continuous functions on an interval containing zero
+admit exact rational evaluation at zero and be effectively closed
+under \(f\mapsto af+b\) for \(a,b\in\Q\).
+The four tasks in Theorem~\ref{main:delta} are effectively
+interreducible. The reductions work for every legal sequence of
+answers in the overlap.
+\end{proposition}
+\begin{proof}
+\emph{Translating the atoms.}
+For strict input \(f<0\) at tolerance \(\delta\), return \(\weak\)
+if \(f(0)<0\). Otherwise query \(f=0\) at tolerance \(\delta/2\).
+If a strict negative value exists, continuity forces a root. A
+weakened root satisfies \(f\le\delta/2<\delta\).
+Thus the returned label is valid unchanged.
+
+Conversely, for \(f=0\), answer \(\weak\) immediately if \(f(0)=0\).
+Otherwise set \(g=\operatorname{sgn}(f(0))f\) and query
+\(g-\delta/2<0\) at tolerance \(\delta/2\).
+An exact zero forces strict feasibility. A weakened witness gives
+\(g<\delta\). Its value either lies within tolerance or implies a zero
+between that point and the origin. To implement a call of tolerance
+\(\epsilon\) using fixed tolerance \(\delta_0\), multiply the queried
+expression by \(\delta_0/\epsilon>0\).
+
+\emph{Computing a distance from decisions.}
+For \(f(0)>0\), start with \([l,u]=[0,f(0)]\) for \(D_<\).
+At positive width \(w=u-l\) query \(f-q<0\), where
+\(q=(l+u)/2\), with tolerance \(w/4\).
+On \(\UNSAT\) replace \(l\) by \(q\). On \(\weak\) replace \(u\) by
+\(q+w/4\). Each legal answer preserves containment and contracts
+the width by a factor at most \(3/4\). If \(f(0)\le0\), the
+distance is zero. Finally \(D_=(f)=D_<(\operatorname{sgn}(f(0))f)\)
+when \(f(0)\ne0\), by continuity. Conversely \(D_<\) equals zero
+when \(f(0)\le0\) and equals \(D_=\) otherwise. From either distance
+choose \(\UNSAT\) on a certified positive lower bound or \(\weak\) on an
+upper bound below the tolerance. One condition eventually holds.
+\end{proof}
+
+Every \(\class_d\) satisfies the hypotheses. Neither translating
+the atoms nor recovering an enclosure requires comparing an
+arbitrary computable real with zero. The shift and scale operations
+are allowed on the whole fragment. An oracle restricted to a single
+parameterized family need not support them.
+
+\section{Exact satisfiability}\label{sec:exact}
+\subsection{One common polynomial phase}\label{sec:common}
+\begin{proof}[Proof of Theorem~\ref{main:common}]
+Suppose first that a list of arguments spans a one-dimensional
+space over \(\Q\). Choose a nonzero argument and divide it by a
+common denominator of the rational multipliers expressing the
+other arguments in terms of it. Each argument is now an integer
+multiple of a single polynomial \(q\). By the addition formulas,
+including the formulas for negative multiples, every reading is a
+polynomial in \(\sin q\) and \(\cos q\). Rank zero is immediate.
+
+If \(q\) is constant, the problem reduces to real algebra with
+coefficients in the ordered field generated by \(\sin q,\cos q\).
+To test a polynomial expression in these constants for zero,
+expand it as a linear combination of exponentials with algebraic
+exponents and group equal exponents. The Lindemann--Weierstrass
+theorem gives equality exactly when all grouped coefficients vanish.
+For a nonzero real expression, certified approximation determines
+its sign. These tests suffice for real quantifier elimination.
+Henceforth \(q\) is nonconstant.
+
+\paragraph{Reducing the tails to real algebra.}
+For \(\bowtie\) equal to \(<\) or \(=\), consider the semialgebraic set
+\[
+ B=\{t\in\R:\exists(s,c)\in S^1,\ P(t,s,c)\bowtie 0\}.
+\]
+Real quantifier elimination decides whether \(B\) contains a final
+ray. If it does, semialgebraic choice gives a point \((s(t),c(t))\)
+satisfying the test for every sufficiently large \(t\). On a smaller
+final ray this choice is continuous and converges on the circle.
+It therefore has a continuous bounded angle lift \(\theta(t)\).
+The difference \(q(t)-\theta(t)\) tends to \(+\infty\) or \(-\infty\)
+and crosses infinitely many multiples of \(2\pi\). Every crossing
+is an exact witness. If \(B\) contains no final ray, it is bounded
+above by semialgebraicity and we can compute a rational upper
+bound. Apply the same argument to \(P(-t,s,c)\) and \(q(-t)\)
+when the negative tail is needed. Unless a witness has already
+been found, only a rational compact interval remains.
+
+\paragraph{A finite list for multiple roots.}
+Use \(W=e^{\ii q(t)}\) and write
+\[
+ F(t,W)=P\left(t,\frac{W-W^{-1}}{2\ii},
+                       \frac{W+W^{-1}}{2}\right)
+       \in K[t,W,W^{-1}],\qquad K=\Q(\ii).
+\]
+Evaluation at \(W=e^{\ii q(t)}\) is injective. Indeed, along a
+complex ray on which \(\operatorname{Re}(\ii q(t))\) grows to
+\(+\infty\) at polynomial rate, the largest exponential power
+with nonzero polynomial coefficient dominates all lower powers.
+An identity on a real interval would extend to that ray by
+analytic continuation. Handle \(F=0\) directly. Otherwise let
+\(F_0\) be the product of the distinct nonunit irreducible factors
+of \(F\), with the empty product equal to one. It has the same
+zeros after evaluation as \(F\).
+
+Differentiation along the phase is represented by
+\[
+                \mathcal D=\partial_t+\ii q'(t)W\partial_W.
+\]
+We claim that \(F_0\) and \(\mathcal D F_0\) are coprime. Otherwise
+some irreducible nonunit \(H\) of \(F_0\) divides \(\mathcal D H\),
+by square-freeness and the product rule. Comparison of the largest
+and smallest powers of \(W\) gives \(\mathcal D H=A(t)H\) for
+\(A\in K[t]\), allowing \(A=0\). If \(h_j(t),h_k(t)\) are two
+nonzero coefficients at distinct powers, then
+\[
+              \frac{(h_j/h_k)'}{h_j/h_k}=\ii(k-j)q'(t).
+\]
+The left side tends to zero at infinity while the right side is
+a nonzero polynomial. If there is just one coefficient, divisibility
+would force a nonconstant polynomial in \(t\) to divide its own
+derivative. This proves the claim.
+
+B\'ezout's identity over \(K(t)[W,W^{-1}]\), followed by clearing
+denominators, gives a nonzero \(A_0(t)\in K[t]\) in the ideal
+generated by \(F_0,\mathcal D F_0\). Thus every multiple zero of
+the evaluated \(F_0\) belongs to a computable finite list of real
+algebraic numbers, obtained for example from \(A_0\overline{A_0}\).
+
+\paragraph{Real normalization and isolation.}
+The involution \(^{*}\) conjugating coefficients and sending \(W\)
+to \(W^{-1}\) fixes \(F\). It permutes its irreducible factors up
+to units, so \(F_0^*=cW^kF_0\) with \(k\in\Z\) and \(|c|=1\).
+Choose an algebraic square root \(\lambda\) of \(c\). Then
+\[
+       H_0(t)=\lambda e^{\ii kq(t)/2}F_0(t,e^{\ii q(t)})
+\]
+is real on the real line, as is seen by conjugation. The prefactor
+never vanishes. At each algebraic candidate and at the interval
+endpoints, the same Lindemann--Weierstrass test as above decides
+whether \(H_0\) or any specified derivative vanishes. At a zero
+find the first nonvanishing derivative. This search terminates by
+analyticity and injectivity. Certify its constant nonzero sign
+on a small interval by refinement. Taylor's theorem then isolates
+the zero, using a one-sided interval at an endpoint.
+
+The remaining compact pieces have only simple zeros and nonzero
+endpoints. Subdivide until every subinterval has a certified
+enclosure excluding zero for \(H_0\) or for \(H_0'\). Such a finite
+subdivision exists by compactness and convergence of interval
+enclosures under refinement, since the two functions have no
+common zero there. On each monotone piece, endpoint signs decide
+root existence. Zeros on subdivision boundaries are counted only
+once. Refinement gives disjoint isolating intervals for the distinct
+roots, including any previously isolated algebraic roots. To decide
+strict negativity, sample the \emph{original} output in every
+complementary component of the zero set, refining the isolating
+intervals to expose a sample between adjacent roots. A singleton
+input interval is handled by direct evaluation. This proves both
+decisions.
+\end{proof}
+
+\subsection{The linear case on the full line}
+For monomial phases put \(\T=(S^1)^J\) and write an input of
+explicit degree at most one as \(xA(Z(x))+B(Z(x))\).
+On either tail \(Z(x)\) visits every nonempty relatively open
+patch of \(\T\) arbitrarily late. Indeed, choose one angle per
+circle and match them in order of increasing power. Starting
+at \(|x|=T\), degree \(j\) needs a displacement \(O(T^{1-j})\)
+in the direction of the tail. Each subsequent move perturbs
+that angle by \(o(1)\). These bounds are uniform in the target angles.
+
+If \(A\) is nonzero somewhere on \(\T\), there is a patch where it
+has constant sign and is bounded away from zero. The two tails
+give opposite signs of the output since \(B\) is bounded.
+Otherwise strict negativity is equivalent to negativity of \(B\)
+somewhere on \(\T\), by continuity and density. Both tests use
+real quantifier elimination. The first argument uses both tails.
+
+\subsection{What we need from an integer encoding}
+Fix an integer polynomial \(H_e(z_1,\ldots,z_r)\) polynomial also
+in \(e\in\N=\{0,1,\ldots\}\), with \(r\) odd and \(r\ge9\).
+Call an integer tuple admissible if \(H_e(z)=0\) and \(z_r>0\).
+An optional rational polynomial \(\Psi(T_0,\ldots,T_r;y)\) is
+homogeneous of degree two in \(T\), with an external parameter
+\(|y|\le1\). It can be identically zero. We use it to request a
+numerical relation among the coordinates of the decoded tuple.
+Put \(n=r+8\), \(K=8n\), and \(J_0=\{1,2\}\cup\{6n,\ldots,K\}\).
+
+\begin{lemma}[Integer decoding]\label{decode}
+There are fixed rational polynomials \(U,V\) in \(e,x,y\)
+and \(S_j=\sin(x^j)\), \(j\in J_0\), with \(U\ge\kappa>0\)
+and \(V>0\) on real inputs after substitution, and an integer \(N_0\)
+with the following properties.
+\begin{enumerate}
+\item If \(|x|\ge N_0+e\) and \(U-V<1/2\), there is an admissible
+tuple \(z\) with \(|\Psi(1,z;y)|\le2/|x|^2\).
+\item For every fixed admissible tuple \(z\) and \(c>0\), there are
+arbitrarily late intervals \([X,X+cX^{-K}]\) on which
+\[
+       |\Psi(1,z;y)|\le X^{-3}\quad\Longrightarrow\quad V\ge2U
+\]
+for every \(x\) in the interval and every \(|y|\le1\).
+\end{enumerate}
+\end{lemma}
+
+Section~\ref{sec:integer} proves the lemma. Two features matter.
+The first clause returns one tuple for all coordinates. The second
+gives a whole interval on which we may adjust another sine without
+losing the witness. For the Boolean reduction we take \(\Psi=0\).
+In Section~\ref{sec:real} we take
+\(\Psi=T_1^2-y^2(T_0^2+T_2^2)\).
+
+\subsection{From a uniform gap to explicit degree two}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Fix a computably enumerable complete set \(A\subseteq\N\).
+Sun's representation theorem~\cite[Theorem 1.1(i)]{sun} supplies
+\(H_e\) with \(r=9\) such that admissibility is equivalent to
+membership of \(e\) in \(A\). Indeed, a nonnegative last witness
+already implies membership, and in the other direction equation
+(1.3) there with \(Z=1\) allows all witnesses to be positive.
+We call the two cases acceptance and rejection.
+
+Use Lemma~\ref{decode} with \(\Psi=0,\ y=0\), and put \(N=U-V\).
+For \(|x|\ge N_0+e\), rejection implies \(N\ge1/2\). Under
+acceptance, \(N\le-\kappa\) on the indicated late intervals.
+Choose an integer polynomial \(P_0(e)\) majorizing
+\(1+|x^2N|\) for \(|x|\le N_0+e\) and \(|S_j|\le1\), by summing
+absolute monomial bounds. Then
+\[
+                    G(e,x,S)=P_0(e)+x^2N(e,x,S)
+\]
+is at least one on every rejecting trajectory. For each accepting
+index it tends uniformly to \(-\infty\) along the late intervals.
+The cutoff \(N_0\) is a single fixed integer independent of \(e\).
+Existence of such an integer suffices for existence of a computable
+reduction. We do not claim a numerical cutoff.
+
+\emph{Compression.}
+The degree of \(G\) in its explicit input may be large.
+Treating \(e\) as a formal parameter, write \(G(e,X,S)=\sum_{j,\nu}g_{j,\nu}(e)X^jS^\nu\),
+and set
+\[
+ p_*=\max(1,\deg_X G),\qquad
+ C=1+\sum_{j,\nu} g^+_{j,\nu}(e)(1+j2^j),
+\]
+where \(g^+\) replaces each coefficient in the polynomial in \(e\)
+by its absolute value. We suppress \(e\) in \(G\) below.
+Introduce \(s=\sin(x^{K+1})\) and form
+\begin{equation}\label{eq:compression}
+        F_e=(xs-1)^2+s^{2p_*}\big(G(1/s,S)+C^2\big).
+\end{equation}
+The square checks a reciprocal of \(x\). Expansion clears every
+denominator, leaving only positive powers of \(s\) in the second
+term. Thus \(F_e\) is polynomial, has explicit degree two and
+satisfies \(F_e(0)=1\).
+
+For rejection put \(w=|xs-1|\), \(v=|s|^{p_*}\). If \(s\ne0\)
+and \(w\le1\), then \(|1-(xs)^j|\le j2^jw\), so
+\[
+ v^2|G(1/s,S)-G(x,S)|\le Cwv,\qquad
+ F_e\ge w^2-Cwv+(1+C^2)v^2\ge w^2/2+v^2.
+\]
+For \(w>1,\ s\ne0\) we have \(v^2|G(1/s,S)|\le Cv\), whence
+\(F_e\ge1-Cv+C^2v^2\ge3/4\). At \(s=0\) the value is one.
+In particular, on rejection,
+\begin{equation}\label{eq:gap}
+ F_e(x)\ge
+ \begin{cases}
+  1/8,& w\ge1/2,\\
+  (2|x|)^{-2p_*},& w<1/2 .
+ \end{cases}
+\end{equation}
+
+For acceptance choose \(c\) with \((K+1)c>2\pi\). On each sufficiently
+late interval the last angle traverses a full period. At some point
+\(xs=1\), where \(G(x,S)+C^2<0\). Thus \(F_e\) has negative
+values arbitrarily far along the positive ray. Since \(F_e=1\)
+at every zero of \(s\), continuity gives arbitrarily late roots as well. The same template works for
+both domains. Clearing a fixed positive denominator yields integer
+coefficients. Here \(K=136\), so only the 38 powers in the theorem
+are used. Strict witnesses are semidecidable by rational sampling
+with certified precision, giving completeness. The linear case
+was proved above.
+\end{proof}
+
+In this particular family the two index sets are identical.
+For general equations the argument gives a lower bound only.
+The construction also explains a limitation of bounded search.
+A computable bound for the first positive root on all accepting
+indices would let us search simultaneously for a negative rational
+sample on the ray and a certified positive minimum on the bounded
+prefix. Exactly one search would succeed.
+
+
+\section{Encoding integer witnesses with pure sines}\label{sec:integer}
+We prove Lemma~\ref{decode}. Use \(m=n+1\), \(d=6n\), \(l=n-1\)
+and \(K=8n\). Here \(d\) denotes the first high power, independently
+of the explicit degree in the query language. The construction
+uses \(n=r+8\) integer rows. For the reduction above \(n=17\).
+The following allocation explains the eight additional rows.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Entries & Count & Purpose\\
+\midrule
+Zeros & 2 & Force algebraicity of a ratio of low readings\\
+Cube, remainder and quotient & 3 & Control its denominator\\
+Anchor and data & \(1+r\) & Recover the tuple at one common scale\\
+Linear checks & 2 & Exclude nonintegral reflected readings\\
+\bottomrule
+\end{tabular}
+\end{center}
+A phase close to a multiple of \(\pi\) carries an integer counter.
+Two low powers determine a rational centre. Higher powers yield
+counters whose second differences supply the rows. Sine hides the
+sign of a local displacement. Worse, only the sines of the individual
+monomials in a sum are available. We first show that genuine witnesses
+can be realized. We then make the checks exact at a common nearby
+point, exclude false readings, and eliminate the remaining choices
+by symmetry.
+
+\subsection{Realizing the intended integer data}
+All asymptotic estimates keep the system size fixed. Set
+\[
+ T=x^d+x^{d+n-1},\quad U_i=x^iT\ (0\le i\le m),\quad
+ \mathcal U=\{x,x^2,U_0,\ldots,U_m\}.
+\]
+Then \(\deg U_m=K\). Write
+\((Hv)_i=p^2v_i-2pqv_{i+1}+q^2v_{i+2}\), \(0\le i<n\).
+
+\begin{lemma}\label{lem:code}
+For fixed \(\lambda_0,C_1'>0\) there are arbitrarily large
+\(X=p/q\) with \(p,q\) coprime positive integers such that
+for every \(t\in\Z^n\) with \(\|t\|_\infty\le C_1'X^3\)
+there exist \(v\in\Z^{n+2}\)
+and \(x=X+O(X^{-(K-3)/2})\) such that \(Hv=t\) and
+\[
+ |x-\pi q|\ll X^{-17/16},\quad
+ x^{1/16}|x^2-\pi p|\to\lambda_0,\quad
+ \max_i|U_i(x)-\pi v_i|\ll_{C_1'} X^{-1/2}.
+\]
+The estimates persist throughout any fixed length \(O(X^{-K})\)
+neighbourhood of the chosen point.
+\end{lemma}
+\begin{proof}
+\emph{Centres.} Take convergents \(A/Q\) to \(\pi\).
+For \(1\le h\le Q^{1/8}\), choose reduced \(a/b\) with
+\(b\le2Q,\ |bh\pi-a|\le1/(2Q)\) by Dirichlet approximation.
+If \(bh<Q/2\), then \(|bhA-Qa|<1\), forcing \(Q\mid bh\).
+Thus \(b\ge Q^{7/8}/2\). The unconditional estimate of Ghosh and Harman
+as recorded in Liu--Zhan~\cite[Corollary~1, (1.15)]{lz} gives, for
+\(Q\le Y\le 2Q\) and \(e(u)=\exp(2\pi\ii u)\),
+\[
+ \left|\sum_{j\le Y}\Lambda(j)e(h\pi j^2)\right|
+ \ll_\epsilon Y^{1+\epsilon}(b^{-1}+Y^{-1/2}+bY^{-2})^{1/4}
+ \ll_\epsilon Q^{7/8+\epsilon}.
+\]
+Here \(\Lambda\) denotes the von Mangoldt function and
+\(|h\pi-a/b|\le b^{-2}\). Remove higher prime powers at cost
+\(O(Q^{1/2}\log^2 Q)\) and use partial summation to remove logarithms.
+For fixed \(0<\tau<1\), Erd\H{o}s--Tur\'an with cutoff
+\(\lfloor Q^{1/8}\rfloor\) gives discrepancy in counts
+\(O(Q^{29/32})\) for fractional parts of \(\pi q^2\) at primes
+\(Q<q\le(1+\tau)Q\), uniformly over intervals. Take
+\(\epsilon=1/64\) and absorb the harmonic sum.
+Choose the interval \([cQ^{-1/16},(1+\tau)cQ^{-1/16})\) with
+\(c=\lambda_0\pi^{-17/16}\). By the prime number theorem the main term
+is asymptotic to \(c\tau^2Q^{15/16}/\log Q\).
+Put \(p=\lfloor\pi q^2\rfloor\). At most one prime divides its associated
+\(p\), since then \(p/q^2\) has reduced denominator \(q\) for large \(Q\)
+and lies within \(O_c(Q^{-2-1/16})\) of \(\pi\), whereas two such
+fractions are at least \(1/(4Q^2)\) apart.
+Take a diagonal sequence with \(\tau\downarrow0\). Then \(X=p/q\),
+\(X/Q\to\pi,\ p\asymp X^2,\ q\asymp X\), and
+\(X-\pi q=(p-\pi q^2)/q,\ X^2-\pi p=X(X-\pi q)\) give the low estimates.
+
+\emph{Lattice.} The first and last \(n\) columns of \(H\) have
+determinants \(p^{2n},q^{2n}\). Adjugates and coprimality give an integer
+solution \(v^*\). The kernel contains the integer vectors
+\[
+ B_i=(m-i)p^iq^{n-i}\ (i<m),\quad B_m=0,\qquad
+ C_i=i p^{i-1}q^{m-i}\ (i>0),\quad C_0=0.
+\]
+This follows by taking second differences of a linear function.
+Set \(F_i=U_i/\pi\), \(\ell(v)=v_n-\xi v_m\), where
+\[
+ \xi=\frac{F_n'(X)}{F_m'(X)}
+    =\frac1m\left(\frac nX+\frac{T'(X)}{XT'(X)+mT(X)}\right).
+\]
+Write the second fraction in parentheses as \(\alpha/\beta\) in lowest terms.
+Before reduction it is
+\[
+ \frac{q(dq^{n-1}+(d+n-1)p^{n-1})}
+      {p((d+m)q^{n-1}+Kp^{n-1})}.
+\]
+The determinant of the two coefficient rows is \(-m(n-1)\).
+Hence the gcd of the two parentheses divides \(m(n-1)\) by coprimality.
+The cross gcds divide \(K\) and \(d\). Thus \(\beta\asymp p^n\).
+Since \(\ell(B)=p^n,\ \ell(C)=-p^n\alpha/\beta\), the projection of \(v^*+\Z B+\Z C\) has step \(p^n/\beta\asymp1\). Along one line the translation
+\(\alpha B+\beta C\) changes the last coordinate by \(m\beta p^n=O(X^{4n})\).
+
+\emph{Two moves.} Write \(z=X^{-(K-3)/2}\) and \(w=\ell(F)\).
+Then \(w'(X)=0\) and uniformly over \(X+O(z)\),
+\(w''\sim-(K-1)X^{K-3}/\pi\), by differentiating the leading powers.
+On \([X,X+C_1z]\) the decrease exceeds one step for sufficiently large
+fixed \(C_1\). Choose a line at the attained level. On the next interval
+of length \(C_2 X^{4n+1-K}\), \(F_m'\asymp X^{K-1}\), so a sufficiently
+large \(C_2\) permits exact matching of the last coordinate on that line.
+The ratio of the second length to \(z\) is \(O(X^{-1/2})\).
+Since \(|w'|\ll z^{-1}\), the errors \(e=F-v\) have
+\(e_m=0,\ e_n=O(X^{-1/2})\). For \(i<n\),
+\[
+ (HF)_i=q^2F_i(x)(x-X)^2,\qquad
+ |(HF)_i|/p^2\ll X^{K-n-1+i-2}z^2=X^{i-n}.
+\]
+Back substitution gives \(e_i=O_{C_1'}(X^{-1})\) for \(i<n\), using
+\(q/p=X^{-1}\) and \(\|t\|_\infty/p^2=O_{C_1'}(X^{-1})\).
+A further displacement \(O(X^{-K})\) changes each high phase by
+\(O(X^{-1})\), and changes the low phases by \(O(X^{1-K})\).
+\end{proof}
+
+\subsection{Correcting several equations at one point}
+The integer constraints will hold with small errors after replacing
+inverse sines by polynomials. Correcting each equation at a different
+point would lose the common integer tuple. To correct them together,
+we eliminate the point before specializing the parameters.
+
+\begin{lemma}[Simultaneous correction]\label{rank:pi}
+Fix positive integers \(d,b,s\). An exponent \(A\) can be computed
+such that for every \(R\ge16\), every finite family
+\(F_i\in\Z[X,Y]\) of total degree at most \(d\) and height at most
+\(R^b\), and every \(|x|\le R\),
+\[
+ \max_i|F_i(x,\pi)|\le R^{-A}
+ \quad\Longrightarrow\quad
+ \exists u\quad |u-x|\le R^{-s},\quad F_i(u,\pi)=0\quad\forall i .
+\]
+\end{lemma}
+\begin{proof}
+Choose a basis of the rational span from among the input polynomials.
+It has size at most \(\binom{d+2}{2}\). Pad with zero polynomials to this
+fixed size and write \(F_{\mathbf a,i}\) for the associated templates
+with coefficient vector \(\mathbf a\). Set \(N=\lceil R\rceil\).
+Use real quantifier elimination once, with \(Y,N,\mathbf a,\epsilon\)
+free, on the bad-event formula
+\[
+ \begin{aligned}
+ \exists v\ \big[& |v|\le N\ \land\
+   \bigwedge_i |F_{\mathbf a,i}(v,Y)|\le\epsilon\\
+ &{}\land\neg\exists u\,
+  (N^s|u-v|\le1\ \land\ \bigwedge_i F_{\mathbf a,i}(u,Y)=0)\big].
+ \end{aligned}
+\]
+This gives a fixed Boolean combination of polynomial sign tests
+with integer coefficients. After inserting the integer parameters
+\(N,\mathbf a\) and \(Y=\pi\), each tested polynomial in \(\epsilon\)
+has bounded degree and coefficients \(P(\pi)\) with
+\(\deg P=O_{d,b,s}(1)\) and height at most \(N^{O_{d,b,s}(1)}\).
+The constants are effective from the finite elimination output.
+For fixed degree, Waldschmidt's transcendence measure
+\cite[Corollary~3.2]{wald} bounds a nonzero integer polynomial
+value at \(\pi\) below by an effective inverse power of its height
+(with height enlarged to at least 16). Thus
+all nonzero coefficients have moduli between \(N^{-C}\) and \(N^C\)
+for a common computable \(C\). On \(0<\epsilon\le N^{-B}\)
+with \(B=\lceil 2C\rceil+3\), the first nonzero term dominates
+the remaining geometric series. Identically zero tests stay zero.
+The truth value is therefore constant throughout this interval.
+
+For the fixed specialized data the bad event cannot hold along
+\(\epsilon\downarrow0\). Otherwise a subsequence of the witnesses
+\(v\) converges in \([-N,N]\) to a common zero, eventually within
+\(N^{-s}\) of those witnesses. Thus the event is false throughout
+the interval. Taking \(A=2B\) works since \(N\le R^2\).
+The correction is within \(N^{-s}\le R^{-s}\). All original equations
+vanish by linearity.
+\end{proof}
+
+\subsection{Excluding spurious reflected readings}\label{rigidity}
+
+We state the algebraic part separately. The numbers \(u,Y\) in this
+section are real. Algebraicity always means over \(\Q\).
+For \(X=|u|\to\infty\) let \(q,p\) be integers satisfying
+\(\pi q=u+o(1)\), \(\pi p=u^2+o(1)\). Allow the readings
+\[
+ Q\in\{\pi q,2u-\pi q\},\qquad P\in\{\pi p,2u^2-\pi p\},
+ \qquad Y=P/Q.
+\]
+In particular \(Y/u\to1\). Assume also \(|P-uQ|\le X^{-4n+4}\).
+For \(0\le i\le m\) allow any nonzero integers \(w_i\) with
+\(|w_i|\le X^{8n+1},\ |w_0|\le X^{7n}\), and arbitrary \(a_i,b_i\in\{0,2\}\). Put
+\[
+ A_i(T)=a_iT^l+b_i,\quad V_i=\pi w_i+u^{d+i}A_i(u),\quad
+ D_i=P^2V_i-2PQV_{i+1}+Q^2V_{i+2}\quad(0\le i<n).
+\]
+The two binary flags account for choosing a difference in place of
+a sum and for reversing the sign of the displacement.
+
+Let \(h_0=n-3\), an even integer. Index the last \(h_0\) rows locally
+from \(0\) to \(h_0-1\) and put
+\[
+ s_i=\lfloor 3i/2\rfloor,\quad g_i=(1,s_i)^{\mathsf T},\qquad
+ \mathcal C(D)=\sum_{i=0}^{h_0-1}g_iD_{3+i}.
+\]
+Set \(g_i=0\) off this range. The consecutive increments of \(s_i\)
+alternate between one and two, starting and ending with one.
+Write \(D_H=D_2,\ T_j=D_{3+j}\) for \(0\le j\le r\), and call the
+next two rows \(D_R,D_Z\). There are two final check rows.
+
+We impose the six scalar equations
+\begin{equation}\label{exact}
+ D_0=D_1=0,\quad D_H=Q^3,\quad \mathcal C(D)=0,\quad
+ (P^3-D_R)T_0=Q^3D_Z
+\end{equation}
+and the anchor condition \(20<T_0<40\). In the next three lemmas
+the conclusions hold for all sufficiently large \(X\), uniformly
+when the two low errors are bounded by \(C_0 X^{-1/32}\) for fixed
+\(C_0\). We use the row identity
+\[
+\begin{aligned}
+ B_i(Z)&=w_iZ^2-2w_{i+1}Z+w_{i+2},\\
+ R_i(T,Z)&=Z^2A_i(T)-2TZ A_{i+1}(T)+T^2A_{i+2}(T),\\
+ D_i/Q^2&=\pi B_i(Y)+u^{d+i}R_i(u,Y).
+\end{aligned}
+\]
+Define \(C_j(Y)=Y^2g_j-2Yg_{j-1}+g_{j-2}\), the column with
+which a single reflected slot contributes to the two checks.
+
+\begin{lemma}[Algebraicity from two zero rows]\label{lem:alg}
+The first two zero rows force \(Y\) to be algebraic.
+\end{lemma}
+\begin{proof}
+Suppose \(Y\) is transcendental. At least one low reading is
+reflected. The possible expressions for \(\pi\), according as just
+\(P\), just \(Q\), or both are reflected, are
+\begin{equation}\label{eq:phi}
+ \Phi(u,Y)=\frac{2u^2}{p+qY},\qquad
+ \frac{2uY}{p+qY},\qquad \frac{2u(u-Y)}{p-qY}.
+\end{equation}
+For algebraic \(u\), multiplying all \(V_i\) by the common denominator
+of \(\Phi\) gives polynomials \(W_i(Y)\) of degree at most one over
+\(\overline{\Q}\). They are nonzero since \(w_i\ne0\) and \(\pi\)
+is transcendental. The first two rows give
+\(W_3(Y)=Y^2(3W_1(Y)-2YW_0(Y))\). This is a polynomial identity by
+transcendence, impossible by divisibility by \(Y^2\).
+
+Suppose now that \(u\) is transcendental. Keep the integers and flags
+fixed. There is a sequence of complex pairs \((t,y)\), \(0<|t|\to0\),
+satisfying
+\begin{equation}\label{smallbranch}
+ \phi B_i(y)=-t^{d+i}R_i(t,y)\quad(i=0,1),\qquad
+ \phi=\Phi(t,y)\ne0
+\end{equation}
+with all denominators and both \(B_i(y)\) nonzero.
+Indeed the first cleared equation is nonzero by separation of
+the low and high powers of \(t\). Thus \(Y\) is algebraic over
+\(\Q(u)\). Identify \(u\) with an indeterminate. The monic minimal
+polynomial divides both cleared equations and is coprime to each
+excluded factor since none vanishes at the original pair.
+Outside finitely many specializations these properties persist by
+division and B\'ezout identities. Take any complex root.
+Pass to a subsequence on which \(y\) has a limit in the Riemann sphere.
+All remaining comparisons in this proof refer to this auxiliary sequence only.
+
+If \(y\to r_0\ne0,\infty\), then \(|\phi|\gg |t|^2\).
+Thus \(B_i(r_0)=0\) for both rows, so
+\(w_i=(a+bi)r_0^i\) for \(0\le i\le3\).
+We have \(B_1(y)/B_0(y)\to r_0\), since
+\[
+ B_i(y)=r_0^i(y-r_0)((a+bi)(y-r_0)-2br_0).
+\]
+On the right of \eqref{smallbranch}, each nonzero flag at position
+\(j\) contributes a distinct power \(d+j\) or \(d+l+j\) within a
+row, with nonzero limiting coefficient. Equal leading powers in both
+rows require a common position, necessarily \(j=1\) or \(2\).
+The limiting ratio is then \(-r_0/2\) or \(-2r_0\), a contradiction.
+
+If \(y\to\infty\), divide both equations by \(y^2\). As \(w_i\ne0\),
+\(\phi=O(|t|^d)\). Only the first formula for \(\Phi\) permits this,
+with \(1/y=O(|t|^{d-2})\). The terms after \(A_i(t)\) in
+\(R_i(t,y)/y^2\) are \(O(|t/y|)\).
+After multiplication by \(t^{d+i}\) this is \(o(|\phi|)\), since
+\(|\phi|\asymp |t|^2/|y|\).
+Consequently \(A_i\) must be nonzero for both rows, and the order of
+\(\phi\) is \(d+i\) or \(d+l+i\). The two lists are disjoint.
+
+If \(y\to0\), then \(B_i(y)\to w_{i+2}\ne0\), again giving
+\(\phi=O(|t|^d)\). The first formula is impossible. For the second,
+\(y=O(|t|^{d-1})\), so the first two terms of \(R_i\) are
+\(O(|\phi|)\). After multiplication by \(t^{d+i}\) these are negligible.
+The last term forces order \(d+i+2\) or \(d+l+i+2\) for \(\phi\),
+again incompatible between the rows. In the third case,
+\(y-t=O(|t|^{d-1})\). Replacing \(y\) by \(t\) in \(R_i\) costs
+\(O(|t(y-t)|)=O(|\phi|)\), negligible after the same multiplication.
+Now \(R_i(t,t)=t^2(A_i-2A_{i+1}+A_{i+2})(t)\), giving exactly the
+same disjoint lists of orders. This proves algebraicity.
+\end{proof}
+
+\begin{lemma}[Identifying the low ratio]\label{lem:ratio}
+Under \eqref{exact} and the anchor condition, \(Y=p/q\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:alg}, \(Y\) is algebraic.
+For algebraic \(u\), separate the constant and \(\pi\) coefficients
+in \(P=YQ\). Both unreflected or both reflected give \(Y=p/q\),
+and a single reflection is impossible. Unreflected readings always
+give the desired conclusion.
+
+Suppose \(u\) is transcendental and some low reading is reflected.
+The denominator in the appropriate expression in~\eqref{eq:phi} cannot be zero, since
+otherwise \(p=qY\) and \(u=Y\). Thus \(\pi\) is a nonzero polynomial of
+degree at most two in \(u\) over \(\overline{\Q}\).
+The first two rows give \(B_0(Y)=B_1(Y)=0\) by separating degrees below
+\(d\). If \(Y\) has a distinct conjugate \(Y'\), subtraction gives
+\(2w_{i+1}=(Y+Y')w_i\) for \(i=0,1\), whence
+\(w_0(Y-Y')^2/4=0\), impossible. Write \(Y=c/b\) in lowest terms,
+\(b>0\).
+
+The equation \(D_H/Q^2=Q\) gives \(Q/\pi=B_2(Y)\) by the same
+separation. If \(Q\) is reflected then \(u/\pi\) is rational.
+A reflected \(P\) as well would imply \(u^2/\pi\) rational, a
+contradiction. Hence in this case \(P=\pi p\), and
+\(p/Y=B_2(Y)\in b^{-2}\Z\) forces \(c\mid p\). Thus
+\(Q/\pi=pb/c\) is an integer within \(o(1)\) of \(q\), so it equals
+\(q\), as required.
+
+For the remaining case \(Q=\pi q\), all high flags in slots
+\(3,\ldots,n+1\) vanish. Indeed the first component of
+\(\mathcal C(D)/Q^2\) separates into a low polynomial and terms
+of distinct degrees \(d+3+j\) and \(d+3+j+l\), \(0\le j\le h_0+1<l\).
+Each flag is multiplied by the first coordinate of \(C_j(Y)\),
+which is nonzero for large \(|Y|\). Hence all such flags vanish.
+Write \(B_R,B_Z\) for the two rows corresponding to \(D_R,D_Z\),
+suppressing the argument \(Y\). Now
+\[
+ Y^3=B_R/q+B_Z/B_3,\qquad
+ L_0=|b^2 B_3|=\frac{b^2 T_0}{\pi^3q^2}\ll b^2/X^2.
+\]
+The nonzero integer \(L_0\) satisfies
+\(b^3\mid\operatorname{lcm}(|q|b^2,L_0)\).
+For every prime dividing \(b\), either its valuation in \(|q|\)
+is at least that in \(b\), or its valuation in \(L_0\) is at least
+three times that in \(b\). Hence \(b^3\mid |q|^3L_0\), giving
+\(b^3\ll Xb^2\), or \(b\ll X\).
+
+In this case \(P\) was reflected. Since \(|Y-u|\le 2X^{-4n+3}\),
+\[
+ \left|\pi-\frac{2c^2}{b^2p+bcq}\right|
+ =\frac{2|u^2-Y^2|}{|p+Yq|}\ll X^{-4n+2}.
+\]
+The denominator is \(O(X^4)\), and \(p+Yq\sim 2u^2/\pi\) on either
+tail. This contradicts \(\mu(\pi)<8\)~\cite{zz}, since
+\(4n-2>32\). Bounded denominators are excluded by irrationality.
+\end{proof}
+
+\begin{lemma}[Recovering the integer lattice]\label{reflection}
+Under the same assumptions every data row \(T_j\), including
+the anchor, belongs to \(\lambda^2\pi^3\Z\) for the common
+factor \(\lambda=Q/(\pi q)=1+o(1)\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:ratio} we know \(Y=p/q\). Divide the checked rows by \(\lambda^2\pi^3\).
+Their first parts \(q^2 B_i(Y)\) are integers. The remaining vector is
+\[
+ E_i=\frac{q^2}{\pi}u^{d+3+i}R_{3+i}(u,Y)
+ \qquad(0\le i<h_0),
+ \quad\text{so}\quad \sum_i g_i E_i\in\Z^2.
+\]
+Suppose first that \(u\) is transcendental. All nonzero flag
+coefficients in the vector polynomial
+\(\sum_j C_j(Y)u^{d+3+j}A_{3+j}(u)\) must be collinear.
+Indeed the value is \(\pi\) times a rational vector. Project onto
+any rational linear form annihilating that vector, then use
+transcendence and the distinct powers noted in Lemma~\ref{lem:ratio}. If the value
+is zero then all flags in this range are zero.
+
+The directions of the \(C_j(Y)\) are pairwise distinct for large
+\(|Y|\). Their slopes tend to \(s_{\min(j,h_0-1)}\).
+For the last three indices the common limit is \(s_{h_0-1}\);
+the coefficients of \(1/Y\) in the slope expansions are respectively
+\(2,1/2,0\), since the last increment is one. Thus at most one slot
+\(j\) has any nonzero flag, and \(E\) is a real multiple of a single
+column with entries \(q^2,-2pq,p^2\) in rows \(j-2,j-1,j\),
+discarding out-of-range entries. For one or two entries, integrality
+follows from the first coordinate or the unimodularity of the first
+or last two columns of the check matrix.
+
+For three entries, write \(Y=c/b\) in lowest terms, absorbing the
+common square into the scalar. The two check coordinates of the
+primitive pattern are
+\[
+ (c-b)^2,\qquad c^2s_j-2bc s_{j-1}+b^2s_{j-2}.
+\]
+The latter is congruent to \(\pm b^2\) modulo \(c-b\), by alternation
+of the increments. The two integers are coprime, so their scalar
+multiple is integral only if the scalar itself is an integer.
+Thus all entries of \(E\) are integers, even for noncoprime input
+counters.
+
+Finally let \(u\) be algebraic. Separating the algebraic and
+\(\pi\) parts in the first check gives
+\(\sum_{i=0}^{h_0-1}u^iR_{3+i}(u,Y)=0\).
+Replacing \(Y\) by \(u\) changes this sum by at most
+\(O(X^{h_0+l}|Y-u|)=o(1)\).
+After replacement the result is a polynomial in \(u\), with bounded
+integral coefficients and disjoint groups of powers \(i+2\) and
+\(l+i+2\). Any nonzero such polynomial has modulus tending to infinity
+uniformly, by the leading term. All second differences of each flag
+sequence must therefore vanish. Binary flags then give two constant
+sequences, say \(a,b'\). The original check reads
+\[
+        (a u^l+b')(Y-u)^2\sum_{i=0}^{h_0-1}u^i=0 .
+\]
+The geometric sum is nonzero for large \(|u|\), so every \(E_i=0\).
+\end{proof}
+
+\subsection{Implementing the checks with pure sines}\label{polynomial}
+For \(x,x^2\) use both roots of \(W^2-\sin^2 V\) for the respective
+phase \(V\). For a high position let \(A=x^{d+l+i}\), \(B=x^{d+i}\),
+\(c=\sin^2 A\), \(f=\sin^2 B\). Use all four roots of
+\[
+ W^4-2(c+f-2cf)W^2+(c-f)^2=0 .
+\]
+The addition formulas identify this multiset as
+\(\{\pm\sin(A+B),\pm\sin(A-B)\}\). A branch takes one root per
+slot. Count multiplicities, including coincident roots. Write
+\(B_0=4^{m+2}\) for the number of branches,
+\(\eta=1/(2B_0)\), \(\varepsilon=\eta/4\).
+For a cost \(L_b\), every branch must use the \emph{same} rational polynomial template
+on its chosen roots. No tag recording the choice is available.
+
+\begin{lemma}[Symmetric elimination]\label{sym}
+For any such nonnegative polynomial costs \(L_b\), the expressions
+\[
+ U=\prod_b(L_b+\varepsilon),\qquad
+ V=\eta\sum_b\prod_{b'\ne b}(L_{b'}+\varepsilon)
+\]
+are polynomials in the input, with \(U\ge\varepsilon^{B_0}\)
+and \(V>0\). If every \(L_b\ge1\), then \(U-V\ge1/2\).
+If some \(L_b\le\varepsilon\), then \(V\ge2U\).
+\end{lemma}
+\begin{proof}
+Permuting roots within a slot permutes the branches, since their
+templates are identical. The fundamental theorem of symmetric
+polynomials applied separately to each slot expresses both products
+and sums through the polynomial coefficients of the root equations.
+This works with multiplicities, even at collisions. Hence \(U,V\)
+are rational polynomials in the required variables.
+We have \(U\ge\kappa=\varepsilon^{B_0}\), \(V>0\), and
+\[
+        V/U=\eta\sum_b (L_b+\varepsilon)^{-1}.
+\]
+If all costs are at least one, \(U\ge1\) and \(V/U\le1/2\), so
+\(U-V\ge1/2\). If one cost is at most \(\varepsilon\), then
+\(V/U\ge\eta/(2\varepsilon)=2\).
+\end{proof}
+
+For a chosen root \(W\) approximate the principal displacement by
+\[
+ J_s(W)=\sum_{j=0}^s
+          \frac{\binom{2j}{j}}{4^j(2j+1)}W^{2j+1}.
+\]
+Take \(\widehat Q=x-J_s(W_x),\ \widehat P=x^2-J_s(W_{x^2})\)
+and \(\widehat V_i=U_i(x)-J_s(W_i)\). The centre \(U_i=A+B\)
+is used even for a root from the difference. Form the rows
+\(\widehat D_i\) by the formula of Section~\ref{rigidity}. In this subsection \(T_j\) denotes the
+approximate row \(\widehat D_{3+j}\) for \(0\le j\le r\).
+Let \(\mathcal E\) be the six scalar residuals of \eqref{exact},
+using hats throughout, with the last identity taken as a difference
+of products. With
+\(h=\max(1,\deg_z H_e)\) taken symbolically define the polynomial
+\(\mathcal H_e(T)=T_0^h H_e(T_1/T_0,\ldots,T_r/T_0)\) by expansion.
+Choose a fixed rational \(c_0\) within \(\sqrt{\varepsilon}/4\)
+of \(\pi^3\). For each branch \(b\) use the nonnegative cost
+\begin{equation}\label{costnew}
+\begin{split}
+ L_b={}&x^2\sum_{\rm slots}W^{64}
+    +x^{8n-6}(\widehat P-x\widehat Q)^2
+    +x^{2M_*}\sum_{E\in\mathcal E} E^2\\
+ &+(T_0-c_0)^2+\mathcal H_e(T)^2
+  +(2-x^2 W_{x^2}^{32}T_r)^2+x^4\Psi(T;y)^2 .
+\end{split}
+\end{equation}
+The first line enforces accuracy. In the second, the anchor sets
+the scale, the next two tests enforce the equation and positivity,
+and the last term checks the optional numerical output.
+
+\begin{proof}[Proof of Lemma~\ref{decode}]
+\emph{Soundness of one branch.}
+We detail the order of precision choices. On a branch of cost below
+one, all selected roots have modulus at most \(|x|^{-1/32}\). Replacing
+\(J_s\) by \(\arcsin\) gives exact readings of the form used in
+Section~\ref{rigidity}, initially at \(u=x\). Indeed with the
+nearest integer \(v\) to \((A+\rho B)/\pi\), the signed displacement
+is \(\sigma(A+\rho B-\pi v)\), with \(\sigma,\rho\in\{1,-1\}\).
+The reading is
+\[
+           \pi\sigma v+(1-\sigma)A+(1-\sigma\rho)B .
+\]
+All high counters are \(O(|x|^{8n})\). The bound on \(w_0\) follows from \(d+l=7n-1\). Thus \(w_i=\sigma v\ne0\) for large \(|x|\). The low positions
+give the corresponding two choices. The integers and flags are
+now held fixed when varying \(u\).
+
+For clarity take \(R=2|x|\). All exact check equations
+are integer polynomials in \(u,\pi\) of degree at most \(2K+12\)
+and height at most \(R^{6K+40}\). To see this, each counter is
+\(O(R^K)\) and each reading has a bounded number of monomials. Each row is cubic in the readings. The last residual includes products of two such rows.
+Choose an integer \(C>10n+100\) so that \(R^{C-10n-50}\)
+bounds first derivatives of the rows, the six residuals, the low
+residual, the homogeneous test and \(\Psi\) on the relevant boxes.
+Here one includes their compositions with the exact readings, with
+\(|u-x|\le1\), \(|e|\le R\) and counters bounded by \(R^{K+1}\).
+Bound both partial derivatives in the readings within one unit
+of the exact values and derivatives in \(u\) of the compositions.
+The parameter \(y\) stays fixed in \([-1,1]\) throughout correction.
+These derivative bounds follow by summing absolute monomial bounds.
+Apply Lemma~\ref{rank:pi} with the above degree and height parameters
+and desired displacement \(R^{-C}\), obtaining exponent \(L\).
+Take \(M_*>L+10\) and then \(s\) so large that the Taylor errors
+are at most \(R^{-2M_*-2C}\). This is possible since for \(|W|\le1/2\)
+the error is at most \(2|W|^{2s+3}\). These choices entail no
+dependence of \(C\) on \(s,M_*\), since penalties and the Taylor
+polynomial are excluded from the derivative list.
+
+The exact check residuals at \(x\) are consequently
+at most \(R^{-L}\). There exists one real \(u\) within \(R^{-C}\)
+where they vanish simultaneously. If all equations are zero
+polynomials simply take \(u=x\). Low errors there are \(O(|u|^{-1/32})\)
+and \(|P-uQ|\le |u|^{-4n+4}\) by the extra power in \eqref{costnew}.
+The reading flags need not be selected anew at \(u\).
+The mean value theorem transfers the row values and the homogeneous
+test to this point with errors \(O(R^{-20})\). In particular the
+exact anchor at \(u\) lies in \((20,40)\), since
+\(|T_0-c_0|<1\) before transfer. By
+Lemma~\ref{reflection} the exact data values are \(s_* t_j\)
+for integers \(t_j\), with \(s_*=\lambda^2\pi^3\to\pi^3\).
+Since \(|s_*t_0-c_0|<1+o(1)\), we get \(t_0=1\). Then
+\(|s_*^h H_e(t_1,\ldots,t_r)|<1+o(1)\) forces an integer zero.
+The sign test gives \(x^2 W_{x^2}^{32}T_r>1\). Its multiplier
+is nonnegative and at most \(x^2\), so \(s_*t_r\le0\)
+is impossible under an \(O(R^{-20})\) transfer error.
+Finally \(x^4\Psi(T;y)^2<1\) and homogeneity give
+\[
+   |s_*^2\Psi(1,t_1,\ldots,t_r;y)|
+        \le |x|^{-2}+O(|x|^{-20}).
+\]
+As \(s_*\to\pi^3\), the required bound follows uniformly after
+increasing \(N_0\).
+
+\emph{Realizing a prescribed tuple.}
+For a fixed admissible \(z\), apply Lemma~\ref{lem:code} with
+\(\lambda_0=(2/(\pi^3 z_r))^{1/32}\).
+This parameter is used only to prove existence of suitable centres.
+For each centre set
+\[
+ t_0=t_1=0,\quad t_2=q^3,\quad
+ (t_3,\ldots,t_{3+r})=(1,z_1,\ldots,z_r),\quad
+ t_R=p^3\bmod q^3,\quad t_Z=\lfloor p^3/q^3\rfloor .
+\]
+Here \(t_R,t_Z\) denote the next two entries. Solve
+\(\mathcal C(t)=0\) for the last two entries. Their columns have
+determinant one, so the solution is integral. The full target is
+\(O(X^3)\) with a fixed constant since \(p\asymp X^2,q\asymp X\).
+The true readings give \(D_i=\pi^3t_i\), so the last identity in
+\eqref{exact} is exactly \(p^3=t_R+q^3t_Z\).
+On the claimed intervals choose all true displacements
+of the sum phases, and both true low displacements. The exact checks
+in \(\mathcal E\) vanish, as does the homogeneous test. The low
+residual is \(\pi(p-xq)=O(X^{1-(K-3)/2})\), so the weighted square is \(O(X^{-1})\). The first penalty is \(O(X^{-2})\).
+On these branches the same Taylor accuracy holds since the largest
+selected root is \(O(X^{-1/16})\). The sign penalty tends to zero
+since \(x^2 W_{x^2}^{32}\to\lambda_0^{32}\) and
+\(T_r\to\pi^3 z_r\). The data satisfy
+\(T=\pi^3(1,z)+O(X^{-20})\) uniformly for this fixed tuple.
+Thus whenever \(|\Psi(1,z;y)|\le X^{-3}\), homogeneity and bounded
+\(y\) imply \(x^4\Psi(T;y)^2=O(X^{-2})\).
+Only \((\pi^3-c_0)^2<\varepsilon/16\) remains in the limit, giving
+\(L_b\le\varepsilon\) there. To measure lengths from the actual
+left endpoint instead of the centre, start with twice the desired
+interval length. Their ratio of scales tends to one.
+
+By Lemma~\ref{sym}, \(U-V<1/2\) implies a branch of cost below
+one, and the realized branch of cost at most \(\varepsilon\)
+gives \(V\ge2U\). These are exactly the two required implications.
+\end{proof}
+
+\section{Unbounded \texorpdfstring{\(\delta\)}{delta}-decisions}\label{sec:delta}
+By Proposition~\ref{prop:oracle}, it suffices to compute the distance
+to one target. We work with strict negativity on the nonnegative ray.
+Reflecting the argument, with the sign of each odd-power sine
+reversed, handles the other ray. Taking the smaller distance then
+handles the full line.
+
+\subsection{The algorithm}
+Use the phase vector \(Z(t)\) from the introduction and the torus
+\(\T=(S^1)^J\). Each sine and cosine pair shares one circle.
+Let \(m(t,z)\) be the distance of \(P(t,z)\) to the chosen target,
+and \(D=\inf_{t\ge0} m(t,Z(t))\). For independent phase variables put
+\[
+ \rho(t)=\min_{z\in\T}m(t,z),\quad
+ L=\lim_{t\to\infty}\rho(t),\quad M=\min(D,L).
+\]
+By real quantifier elimination and semialgebraic monotonicity, \(L\)
+is effectively algebraic or \(+\infty\). In general \(M\) can be
+strictly smaller than \(D\).
+
+\begin{lemma}[Finite enclosures]\label{lem:bounds}
+At every explicit degree the quantity \(M\) is uniformly computable.
+\end{lemma}
+\begin{proof}
+Let \(a_N=\min_{0\le t\le N}m(t,Z(t))\) and
+\(b_N=\inf_{t\ge N}\rho(t)\). Since \(b_N\) bounds the true tail
+from below and \(b_N\le L\), we have
+\[
+ \min(a_N,b_N)\le M\le\min(a_N,L).
+\]
+Both bounds converge to \(M\) as \(a_N\downarrow D\) and
+\(b_N\uparrow L\). The number \(b_N\) is computed by real algebra.
+Approximate \(a_N\) within \(2^{-N}\) by uniform Taylor enclosures
+of the phases on the prefix and real polynomial optimization.
+A rational derivative bound for \(P\) on a box containing the
+enclosures controls the propagated error. Distance is 1-Lipschitz.
+Rounding outwards gives the required convergent enclosures.
+\end{proof}
+
+\begin{center}
+\setlength{\fboxsep}{7pt}
+\fbox{\begin{minipage}{0.91\linewidth}
+\textbf{Algorithm 1.} Strict \(\delta\)-decision on the nonnegative ray,
+\(\deg_X P\le 2h(J)\).\\[3pt]
+Compute \(L\). For \(N=1,2,\ldots\), perform the following steps.
+\begin{enumerate}[leftmargin=1.6em,topsep=2pt,itemsep=1pt]
+\item Compute \(\underline a_N\le a_N\le\overline a_N\) of width at most \(2^{-N}\), and \(b_N\).
+\item If \(\min(\underline a_N,b_N)>0\), return \(\UNSAT\).
+\item If \(\min(\overline a_N,L)<\delta\), return \(\weak\).
+\end{enumerate}
+\end{minipage}}
+\end{center}
+The first return is sound at every degree. The second uses the
+identity \(M=D\), proved next for \(\deg_X P\le 2h(J)\).
+In particular, a relaxed phase assignment by itself need not be a
+genuine approximate witness.
+
+\subsection{How gaps between powers control the tail}
+For two or more powers set \(h=h(J)\). If \(J\) is a singleton,
+adjoin an unused larger power with a gap \(h\) large enough that
+\(2h\ge\deg_X P\). This changes neither the output nor the relaxed
+minimum. We can therefore assume that \(h\) is finite.
+
+\begin{lemma}[Moving targets at the gap scale]\label{th:approach}
+Let \(J\) have at least two distinct positive powers, with largest
+power \(d\) and minimum gap \(h\). For any semialgebraic targets
+\(z_j^*(t)\in S^1\) on a final ray, there is a sequence \(t\to\infty\)
+along which
+\[
+                  \max_{j\in J}\|Z_j(t)-z_j^*(t)\|=o(t^{-h}).
+\]
+One can also require \(Z_d(t)=z_d^*(t)\) along this sequence.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{main:delta} using Lemma~\ref{th:approach}]
+Let \(p(t)=\min_{z\in\T}P(t,z)\) and \(q(t)=\max_{z\in\T}P(t,z)\).
+Choose semialgebraic minimizers and maximizers on the torus.
+The angular gradient vanishes at each extremizer, and the angular
+Hessian is uniformly \(O(1+t^{2h})\) under the degree hypothesis.
+Chordal and angular distances are locally comparable. Along the
+sequence approaching a minimizing target, the error in the objective
+is therefore \(O(1+t^{2h})o(t^{-h})^2=o(1)\). Applying the same
+argument to a maximizing target, possibly along a different sequence,
+gives
+\[
+        \liminf_{t\to\infty} f(t)=\lim_{t\to\infty} p(t),
+        \qquad
+        \limsup_{t\to\infty} f(t)=\lim_{t\to\infty} q(t).
+\]
+The two limits on the right exist by semialgebraic monotonicity,
+allowing infinite limits. For the open negative half-line
+\(\rho(t)=\max(0,p(t))\). For zero, connectedness of the torus
+gives \(\rho(t)=\max(0,p(t),-q(t))\). The image of each time tail
+under \(f\) is also an interval. Taking distances of those intervals
+to zero and then limits gives the same limiting expression.
+Hence for either target
+\(\liminf_{t\to\infty}m(t,Z(t))=L\). In particular \(D\le L\),
+so \(M=D\).
+
+Lemma~\ref{lem:bounds} now computes both distances. Algorithm~1
+eventually passes at least one test, since \(D>0\) or \(D<\delta\).
+Proposition~\ref{prop:oracle} supplies the translations between
+queries and the fixed-tolerance equivalences.
+\end{proof}
+
+\subsection{Proof of the moving-target estimate}
+Successively matching the phases as in Section~\ref{sec:exact}
+gives an angular error of order \(O(t^{-h})\). Its leading term
+could leave a constant error in a degree-\(2h\) objective. We
+encode the phase discrepancies in a polynomial, use recurrence
+to make its coefficients small, and recover a single time from
+a real root. The coefficients at missing powers will cancel the
+lower-order errors in this last step.
+
+\begin{proof}[Proof of Lemma~\ref{th:approach}]
+Write \(a,b\) for the first two elements of \(J\) in increasing
+order, \(d=\max J\), \(J'=J\setminus\{a\}\), and \(\ell=2\pi\).
+Choose local angle lifts \(\theta_j(t)\) near the limiting target
+points. Convergent Puiseux expansions of semialgebraic curves at
+infinity and an analytic local inverse on the circle make the angles
+analytic in \(t^{-1/m}\) near zero for a common positive integer \(m\).
+In particular \(\theta_j'(t)=o(1/t)\). Match degree \(a\) by solving
+\[
+ T^a=\ell n^{am}+\theta_a(T),\qquad
+ B_j=(T^j-\theta_j(T))/\ell \quad(j\in J').
+\]
+Substitute \(T=n^m v\) and divide the first equation by \(n^{am}\).
+The analytic implicit function theorem near \(1/n=0,\ v=\ell^{1/a}\)
+gives \(T\sim\ell^{1/a}n^m\) and convergent Laurent expansions in
+\(n\) with finitely many positive powers for \(T\) and every \(B_j\).
+
+\paragraph{Encoding the missing powers.}
+For formal coordinates \(u=(u_j)_{j\in J'}\), put \(D_*=d+h-1\)
+and construct
+\[
+             R(z)=1-Tz+A(z),\qquad A(z)=\sum_{k=b}^{D_*}r_k z^k
+\]
+in increasing order of \(k\). At each active index \(k\in J'\)
+determine \(r_k\) by
+\begin{equation}\label{eq:active}
+                [z^k]\log R(z)=\frac{\ell u_k-T^k}{k}.
+\end{equation}
+Its coefficient on the left is one. At a missing index \(k=j+s\)
+with \(j\in J'\) and \(1\le s<h\), set
+\begin{equation}\label{eq:missing}
+      r_k=-\sum_{p=2}^{s}\frac{1}{p}\binom{s-1}{p-1}
+                                      [z^k]A(z)^p .
+\end{equation}
+The predecessor \(j\) is unique by the gap condition, and the
+right side uses only earlier coefficients. Put all remaining
+missing coefficients equal to zero. For \(h=1\) the second rule
+is empty. In particular for \(J=\{1,\ldots,d\}\), \(R\) is the
+truncation of
+\((1-Tz)\exp(\ell\sum_{j=2}^d u_j z^j/j)\) through degree \(d\).
+
+Define \(\Phi_T(u)_j=jr_j/\ell\) for \(j\in J'\). This is a
+triangular polynomial automorphism with diagonal entries one.
+Indeed \(A=0\) at \(u=0\), and the recursion involves \(\ell\)
+only through the products \(\ell u_j\). Giving \(u_j\) weight
+\(j\), the \(j\)-th output has weight at most \(j\). Its linear
+part is \(u_b\) at \(b\) and
+\[
+                    u_j-\frac{j}{i}T^{j-i}u_i
+\]
+for consecutive \(i,j\) of \(J'\). To see this, linearize
+\(\log R\) at \(1-Tz\), obtaining the linear part of \(A/(1-Tz)\).
+Missing coefficients have no linear part. Subtract the equation
+at \(i\), multiplied by \(T^{j-i}\), from the equation at \(j\).
+We claim that along a subsequence of integers \(n\to\infty\) there
+are integer vectors \(\nu=(\nu_j)_{j\in J'}\) such that
+\begin{equation}\label{hit}
+                       \Phi_T(B-\nu)\longrightarrow0 .
+\end{equation}
+
+\paragraph{A rational group of transformations.}
+Consider the triangular maps with \(j\)-th component
+\(u_j+P_j((u_i)_{i\in J',\,i<j})\), where \(P_j\) has weight
+at most \(j\) and constants are allowed. They form a rational
+unipotent group acting faithfully by inverse substitution on
+monomials of weight at most \(d\), ordered first by the exponent
+of the highest variable, then of the next highest, and so on.
+The resulting matrices are unitriangular. Put
+\[
+ H_T=\Phi_0^{-1}\circ\Phi_T,\qquad
+ \log H_T=\sum_{r\ge1,s\ge0}T^r\ell^s A_{rs}.
+\]
+This finite sum has rational Lie algebra coefficients. Each term of
+ordinary degree \(k\ge1\) in \(\Phi_T\) carries \(\ell^{k-1}\).
+Triangular inversion and the finite matrix logarithm preserve
+polynomiality in the formal parameters \(T,\ell\), and \(H_0=I\).
+At \(\ell=0\) only the linear part survives. Hence on points the
+infinitesimal action of \(\sum_r A_{r0}\) is the logarithm of the
+linear part above at \(T=1\). It is strictly lower triangular with
+all first subdiagonal entries nonzero.
+
+Let \(G\) be the connected subgroup whose Lie algebra is generated over
+\(\R\) by the \(A_{rs}\) and all coordinate translation generators \(E_j\).
+It is rational, simply connected and nilpotent. Take the lattice
+\(\Gamma\) given by intersection with integral unitriangular matrices
+in the above representation. For clarity, the rational lattice fact
+here follows by taking a rational basis adapted to a flag of ideals
+of the rational nilpotent Lie algebra. Multiply each basis element by
+a sufficiently divisible integer to make its exponential integral.
+The generated subgroup is cocompact by reducing successive coordinates
+modulo integers along the flag, starting on the one-dimensional quotient
+and proceeding in the kernel. The flag may be chosen with central
+successive quotients by induction on the rational centre. Thus the
+discrete intersection is cocompact as well. In particular
+\(\gamma(0)\) is integral for \(\gamma\in\Gamma\), since the coordinate
+functions occur among the monomials and both matrix inverses are integral.
+
+\paragraph{Horizontal characters.}
+Consider \(g(n)=H_T\circ\tau_B\), where \(\tau_B(u)=u+B\).
+The image of the infinitesimal matrix \(\sum_r A_{r0}\) on the
+translation space is exactly the span of the translations after
+the first. Bracketing with the translation generators therefore
+puts every \(E_j\) with \(j>b\) in the commutator algebra.
+When \(J'\) has just one element this assertion is vacuous.
+Every horizontal character, lifted to a linear functional on the
+abelianized Lie algebra, thus takes on \(g(n)\) the value modulo one
+\begin{equation}\label{hor}
+                 c B_b+\sum_{r\ge1,s\ge0}c_{rs}T^r\ell^s .
+\end{equation}
+All coefficients are rational since on each rational generator a
+sufficiently divisible multiple exponentiates into \(\Gamma\).
+A nontrivial character has at least one nonzero coefficient because
+the indicated generators span the abelianization.
+Take the largest \(r\) represented, counting \(B_b\) as \(r=b\).
+The coefficient of \(n^{mr}\) is a nonempty rational linear
+combination of the distinct powers \(\ell^{r/a+s}\), with the
+additional term \(c\ell^{b/a-1}\) if \(r=b\) and \(c\ne0\).
+All exponents are positive and distinct. Transcendence of
+\(\ell^{1/a}\) makes this coefficient irrational.
+
+\paragraph{Removing negative Laurent powers.}
+One must truncate in group coordinates with the error on the left.
+Specifically \(g(n)=\epsilon(n)p(n)\) with \(\epsilon(n)\to1_G\) and
+\(p\) polynomial in exponential coordinates. To prove this, write
+\(\log g\) in complements of successive terms of the lower central series.
+Solve \(\log g=\operatorname{BCH}(A_-,A_+)\) level by level. At each level
+subtract the bracket terms already determined at earlier levels.
+Split the remaining convergent Laurent series into its strictly negative
+powers for \(A_-\) and polynomial part for \(A_+\). This terminates by
+nilpotence. Set \(\epsilon=\exp A_-,\ p=\exp A_+\). Thus on the horizontal
+quotient the polynomial part of~\eqref{hor} is exactly the character
+lift for \(p\). A map polynomial in exponential coordinates in a
+simply connected nilpotent group is a polynomial sequence in the sense
+of Leibman. Indeed, passage to ordered exponential coordinates is polynomial
+by the same triangular BCH calculation, yielding a product of powers
+with polynomial exponents.
+
+By Leibman's criterion~\cite[Theorem~1.9]{gt}, \(p(n)\Gamma\) is
+equidistributed, since no nontrivial horizontal character is constant
+modulo one. In particular it visits arbitrarily small neighbourhoods
+of the identity coset at arbitrarily large indices. Along a subsequence
+choose \(\gamma_n\in\Gamma\) with \(p(n)\gamma_n\to1_G\).
+Then \(g(n)\gamma_n\to1_G\). Evaluating at zero gives
+\(H_T(B+\gamma_n(0))\to0\). Applying the fixed \(\Phi_0\)
+proves \eqref{hit} with \(\nu=-\gamma_n(0)\).
+
+\paragraph{Recovering the time.}
+Put \(u=B-\nu\). By~\eqref{hit} the active coefficients \(r_k\)
+are \(o(1)\), and by~\eqref{eq:missing} so are all the missing ones.
+The polynomial \(R\) changes sign between \(1/(2T)\) and \(2/T\).
+Choose a root \(1/t\) in this interval. Its equation gives
+\(t-T=-tA(1/t)=o(T^{1-b})\).
+Factor \(R(z)=(1-tz)Q(z)\). Then \(Q(0)=1\) and backward division gives
+\[
+ q_i=[z^i]Q(z)=-\sum_{k>i}r_k t^{-(k-i)}
+            \qquad(1\le i<D_*),
+\]
+where \(r_k=0\) outside \([b,D_*]\) in this sum.
+
+Fix \(j\in J'\). We show that \([z^j]\log Q=o(t^{-h})\).
+Expand \(\log Q\) through degree \(j\) as
+\(\sum_{p=1}^j(-1)^{p-1}(Q-1)^p/p\).
+Treating the \(r_k\) as coefficients, the terms in \(z^j t^{-s}\)
+for \(1\le s<h\) have total coefficient
+\[
+             -r_{j+s}-\sum_{p=2}^s\frac1p\binom{s-1}{p-1}
+                                              [z^{j+s}]A(z)^p.
+\]
+Indeed, for a tuple \(k_1,\ldots,k_p\) summing to \(j+s\),
+the positive differences \(k_\mu-i_\mu\) must sum to \(s\).
+Every composition of \(s\) into \(p\) positive parts is admissible
+because nonzero factors have \(k_\mu\ge b>h>s\), so every
+\(i_\mu\ge1\). The displayed coefficient vanishes by~\eqref{eq:missing}.
+This cancellation explains the extra \(h-1\) indices after \(d\).
+All remaining terms are \(o(t^{-h})\), since the sum is finite and
+every term contains an \(o(1)\) coefficient.
+
+Comparing \(\log R=\log(1-tz)+\log Q\) with~\eqref{eq:active}
+gives \(\ell u_j=T^j-t^j+o(t^{-h})\) for \(j\in J'\).
+The target angles change by \(o(t^{-h})\) between \(T\) and \(t\)
+since \(b\ge h+1\). Thus \(t^j-\theta_j(t)=\ell\nu_j+o(t^{-h})\).
+For degree \(a\) use \(t^a-T^a=o(T^{a-b})=o(t^{-h})\) and the
+defining equation for \(T\). Finally the derivative of
+\(t^d-\theta_d(t)\) is asymptotic to \(dt^{d-1}\). A displacement
+of \(o(t^{1-d-h})\) therefore matches the top phase exactly while
+preserving all the other bounds.
+\end{proof}
+
+\subsection{An equivalent rewrite can destroy approximate decidability}
+\begin{corollary}\label{cor:rescale}
+For the quadratic family \(F_e\) in \eqref{eq:compression}, there
+is a fixed positive polynomial \(W\in\Z[X]\) such that for
+\(WF_e\) both approximate problems are undecidable at tolerance
+\(1/2\), on either domain. Both exact solution sets are preserved.
+\end{corollary}
+\begin{proof}
+Take \(W(x)=8\cdot4^{p_*}(1+x^2)^{p_*}\).
+By \eqref{eq:gap}, on rejection \(WF_e\ge1\) everywhere.
+On acceptance both exact atoms have witnesses. Thus any legal label
+decides the complete set. The factor is positive everywhere.
+\end{proof}
+Multiplication increases the explicit degree. In the unscaled
+family, arbitrarily late matches \(xs=1\) give
+\(|F_e(x)|=O_e(x^{-p_*})\) on every input. The weakened label
+is therefore always legal on that family alone. Theorem~\ref{main:delta}
+supplies an algorithm on the much larger class of all quadratic
+inputs, including those with a positive gap.
+
+\section{The spectrum of output margins}\label{sec:real}
+A failure of uniform computation, as in Corollary~\ref{cor:rescale},
+does not yet imply a single instance with noncomputable margin.
+We now characterize all possible margins in the unit interval.
+The upper inclusion is immediate. Enumerate rational samples and
+certified rational upper bounds on their pointwise distances.
+Running minima converge to the margin by continuity and density.
+For the converse we use the numerical clause of Lemma~\ref{decode}.
+
+\begin{theorem}[A pure-sine representation of upper approximations]\label{t:univ}
+There is a fixed rational polynomial template \(f_e\) in \(e,x\)
+and sines \(\sin(x^j)\) with \(j\le160\) such that
+\[
+          f_e(x)>r_e\quad(x\in\R),\qquad
+          \inf_{x\ge0} f_e(x)=\liminf_{x\to\infty}f_e(x)=r_e .
+\]
+The \(r_e\) enumerate all right-c.e.\ reals in \([0,1]\), with
+each value appearing at arbitrarily large indices.
+\end{theorem}
+\begin{proof}
+\emph{Rational outputs.}
+Enumerate machines printing pairs of nonnegative integers \((B,C)\).
+Include \((1,0)\) automatically and ignore pairs with \(B>1+C\).
+Take the infimum of \(B/(1+C)\) over printed pairs in which
+both entries are perfect squares. This gives an effective list
+of right-c.e.\ reals. Conversely the numbers \(b^2/(1+c^2)\)
+in \([0,1]\) are dense there, by rounding
+\(\sqrt{r(1+c^2)}\) down as \(c\to\infty\).
+Given decreasing rational upper bounds for \(r\), print all admissible
+square pairs whose ratio exceeds some bound, dovetailing the searches.
+Together with the default pair this realizes \(r\), including \(r=1\).
+Ignore a dummy component of the program index to repeat each value
+unboundedly often.
+
+Use Sun's theorem~\cite[Theorem~1.1(i)]{sun} on the c.e.\ relation
+that \((B,C)\) occurs for program \(e\), after pairing the triple
+and clearing denominators. Substitute \(B=b^2,\ C=c^2\).
+This gives an integer equation with \(r=11\) unknowns, the first two
+\(b,c\) and the remaining nine the witnesses, with the last required
+positive. Use \(n=19,\ K=152\) and Lemma~\ref{decode} with
+\[
+            \Psi(T;y)=T_1^2-y^2(T_0^2+T_2^2).
+\]
+On a successful reading, the test compares \(y^2\) with
+\(b^2/(1+c^2)\). Introduce three sines
+\[
+ y=\sin(x^{K+1}),\qquad v=\sin(x^{K+5}),\qquad
+ z=\sin(x^{K+8}).
+\]
+Evaluate the two decoder polynomials \(U,V\) at this \(y\).
+With \(M_e=N_0+e+4\), increasing \(N_0\) to at least two, set
+\begin{equation}\label{eq:univ}
+ f_e=y^2+16(U-zV)^2+M_e^2\big(v^2+(xv-1)^2\big).
+\end{equation}
+The first term reports the value. The middle term requires a
+successful reading. The final term excludes the short prefix
+and pays for the accuracy loss in decoding.
+
+\emph{Lower bound.}
+If \(f_e>1\) the conclusion holds. Otherwise the final term is
+at least \(M_e^2/(1+x^2)\) by completing the square, so
+\(|x|>N_0+e\). As \(V>0\) and \(z\le1\),
+\(U-V\le U-zV\le1/4\).
+The first clause of Lemma~\ref{decode} gives a genuine printed
+pair with
+\[
+     |b^2-y^2(1+c^2)|\le 2/|x|^2,\qquad
+     y^2\ge r_e-2/|x|^2 .
+\]
+Since \(M_e^2/(1+x^2)>2/|x|^2\) here, \(f_e>r_e\).
+
+\emph{Approaching a printed ratio.}
+Fix the pair and a corresponding witness. In the late intervals
+from Lemma~\ref{decode} choose the length constant large enough
+to fit one full period of \(y\) in the first half. Set
+\(y=|b|/\sqrt{1+c^2}\), move forward \(O(X^{-K-4})\)
+to make \(xv=1\), and take the next full period of \(z\).
+Over this period the change in \(y\) since its match is
+\(O(X^{-4})\), and that of \(xv\) is \(O(X^{-2})\), by the
+respective phase derivatives. All moves stay inside the original
+interval. Thus \(|\Psi(1,b,c,\ldots;y)|=O_{b,c}(X^{-4})\le X^{-3}\)
+eventually. The second clause gives \(V\ge2U>0\) throughout the
+period. Between points with \(z=0\) and \(z=1\), continuity forces
+\(U-zV=0\). There the buffer tends to zero and the output tends to
+the chosen ratio. Taking the infimum over fixed pairs proves both
+equalities.
+\end{proof}
+
+Since each output is positive, the same family realizes \(r_e\)
+for both targets on both domains. This proves Theorem~\ref{main:spec}.
+For example \(1-\sum_{i\in K_{\rm halt}}2\cdot4^{-i-1}\) is
+right-c.e.\ and noncomputable. Each digit's weight is three times
+the entire following tail, so computing the number would decide
+the halting set. No finite-fold representation is needed here.
+
+\section{Inductive certificates and linear systems}\label{sec:cert}
+We return to the assertions in the introduction. A statement that
+the margin exceeds a rational bound can sometimes be certified
+by a finite description of a forward-closed set. We determine
+the best such bound and show exactly where it can fall short.
+
+\subsection{The optimal proof margin}
+Let \(Z(t)\) evolve on \(\T\) by \(z'=\Omega(t)z\), with skew blocks
+\(\left(\begin{smallmatrix}0&jt^{j-1}\\-jt^{j-1}&0\end{smallmatrix}\right)\).
+Identify each pair \((s,c)\) with \(c+\ii s\) for componentwise
+circle multiplication. An invariant \(I\) is a set of time-state
+pairs containing the initial states and closed under forward
+evolution from every admitted pair. Its margin is the infimum of
+the output distances on \(I\). In the phase program we use the
+initial state \(Z(0)\) and the polynomial output of the query.
+
+For later use allow a rational polynomial state representation
+\(V(t,c,z)\) with \(c\) in a nonempty compact rational semialgebraic
+set \(C\), and initial set \(V(0,C,Z(0))\). We require that for
+each \(z\in\T\) and \(0\le s\le t\), the state \(V(s,c,z)\)
+evolve to \(V(t,c,zZ(s)^{-1}Z(t))\). The phase program uses
+\(V(t,c,z)=z\) with a singleton parameter set.
+Allow a rational polynomial observable of the state and time,
+with a rational semialgebraic target graph \(B_t\) in output
+space. The identity observable gives ordinary state distance.
+Define \(D\) by taking the infimum over \(t,c\) of the distance
+to \(B_t\) on the true trajectory. Define \(\rho(t)\) by also
+minimizing the distance over independent phases, and \(L\) by
+its limit. Empty sections have distance \(+\infty\).
+
+\begin{lemma}[The unavoidable tail]\label{lem:tail}
+Every time-dependent invariant definable in an o-minimal expansion
+contains \(V(t,C,\T)\) for all sufficiently large \(t\).
+\end{lemma}
+\begin{proof}
+Suppose there are arbitrarily late omissions. Definable choice gives
+\(c(T),z_T\) with \(V(T,c(T),z_T)\notin I_T\) for every sufficiently
+large \(T\). Consider the definable predicate
+\[
+  V(rT,c(T),z)\in I_{rT},\qquad 1/4<r<3/4.
+\]
+Cell decomposition~\cite{semialg} with \(T\) last makes the predicate constant on
+some \(J_0\times U\times(T_0,\infty)\) with \(J_0\) an open interval
+and \(U\) a nonempty relatively open torus patch. Indeed in a
+semialgebraic chart choose a full-dimensional base cell and bound
+the lower boundary of the top sector on a compact interior box.
+
+For fixed large \(T\) the true phases \(Z(rT)\) satisfy the predicate.
+The shifted phases \(z_T Z(T)^{-1}Z(rT)\) falsify it by forward
+closure. Both paths visit \(U\) during \(TJ_0\). To see this, start
+at its midpoint and match a fixed point of the patch in increasing
+order of powers. Degree \(j\) needs a forward displacement
+\(O(T^{1-j})\), uniform in the shift. Each later move changes
+an earlier angle by \(o(1)\). Thus both truth values occur on the
+box, a contradiction.
+\end{proof}
+
+\begin{proposition}[Optimal certificate]\label{prop:cert}
+In either setting the supremal margin of rational semialgebraic
+invariants and that of o-minimal definable invariants both equal
+\(\min(D,L)\). This value is computable, and every strictly smaller
+nonnegative rational bound can be exceeded constructively.
+\end{proposition}
+\begin{proof}
+The upper bounds follow from inclusion of the true trajectory
+and Lemma~\ref{lem:tail}. Given \(0\le\eta<\min(D,L)\), choose
+a rational \(r\) strictly between them and an integer \(N>0\)
+with \(\inf_{t\ge N}\rho(t)>r\). On \([0,N]\) choose a rational
+polynomial vector \(U\) with \(U(0)=Z(0)\) and
+\(\|U'-\Omega U\|\le\alpha\) by Taylor approximation in \(C^1\).
+For all \(c\in C\), apply \(V(t,c,\cdot)\) to the phase sets below.
+\[
+ I_t^{\rm ph}=
+ \begin{cases}
+ \{z\in\T:\|z-U(t)\|\le\alpha t\},&0\le t<N,\\
+ \T,&t\ge N .
+ \end{cases}
+\]
+Orthogonal propagation increases the error by at most \(\alpha\)
+times elapsed time. Thus the phase tube is inductive and the propagation
+identity gives induction after projection. Each tube point lies within
+\(2N\alpha\) of the true phase for that time. Uniform polynomial
+Lipschitz bounds on the compact prefix preserve a margin greater
+than \(\eta\) for small enough \(\alpha\), since distance to a fixed
+nonempty section is 1-Lipschitz. Empty sections impose no condition.
+Search for the rational data by checking the residual, initial
+value and target separation using real algebra. A uniform bound
+strictly exceeding \(\eta\) can be included in the search.
+
+For computability use Lemma~\ref{lem:bounds} with infima over
+the initial parameters and target sections as well. The same
+proof applies because uniform perturbation of the observable
+changes the distance to each nonempty section by at most the
+perturbation size. Semialgebraic optimization handles nonclosed
+targets by infima. An empty prefix has infinite infimum, and
+an everywhere empty target is detected by quantifier elimination.
+\end{proof}
+
+For phase programs this proves \(D_{\rm cert}=M\).
+Section~\ref{sec:delta} gave \(M=D\) whenever \(\deg_X P\le 2h(J)\).
+We next prove the final separation in Theorem~\ref{main:cert}.
+
+\begin{corollary}[Loss of certified margin]\label{c:loss}
+On a final ray of indices of Theorem~\ref{t:univ},
+\(D_{\rm cert}=0\) for both targets while \(D=r_e\).
+There, deciding \(D=0\) is \(\Pi^0_2\)-complete and deciding
+\(D>D_{\rm cert}\) is \(\Sigma^0_2\)-complete.
+\end{corollary}
+\begin{proof}
+The set of real parameters with \(L=0\) is semialgebraic, since
+its definition uses only the relaxed polynomial. For unboundedly
+many indices \(r_e=0\) and \(L\le\liminf f_e=0\). Hence this
+set contains a final ray with an effective algebraic cutoff.
+Proposition~\ref{prop:cert} proves the margin assertion, completing
+Theorem~\ref{main:cert} by unbounded repetition of each value.
+Zero distance means that at every positive rational precision there
+is a rational sample with output below that precision,
+a \(\Pi^0_2\) condition. For hardness use the decreasing bounds
+\(1/(1+\#W_{i,s})\) for the finite contents of the \(i\)-th c.e.\
+set at stage \(s\). The limit vanishes exactly for infinite sets.
+Infinitude is \(\Pi^0_2\)-complete by enumerating lengths of prefixes
+for which all existential witnesses to a computable
+\(\forall k\exists l\) predicate have been found. Pad beyond the
+cutoff and take complements for strict loss.
+\end{proof}
+
+\paragraph{Separation at zero margin.}
+For a relatively closed target graph, existence of a definable
+separating invariant is equivalent to actual avoidance together
+with eventual disjointness of the full phase image from the target.
+Necessity follows from Lemma~\ref{lem:tail}. For sufficiency choose
+\(N\) for disjointness alone. Compactness of the true prefix graph
+and closedness give positive separation on that prefix. The same tube
+then constructs a rational semialgebraic separator. For example,
+\(g\) in the introduction has margin zero, yet its two squares
+exclude a zero even on the entire circle at every time.
+Conversely, the scaled family of Corollary~\ref{cor:rescale} has
+safe instances with positive output margin but no definable separator.
+Indeed the set of real parameters for which the formal torus meets
+the zero target at arbitrarily late times is semialgebraic. It
+contains all accepting indices by the repeated sign changes in
+Section~\ref{sec:exact}, so it contains a final ray. On every
+sufficiently large rejecting index, the output stays at least one
+unit from zero, yet Lemma~\ref{lem:tail} precludes separation.
+Here the margin measures the scalar value. Multiplication preserves
+the exact unsafe subset of the original phase space.
+
+\subsection{Distance-preserving linear realization}\label{sec:lift}
+We now transfer the preceding results to ordinary Euclidean distance
+in state space. The normalization is part of the construction.
+It keeps all quantitative statements in the same units.
+
+\begin{lemma}[Distance-preserving realization]\label{lem:lift}
+For a fixed rational polynomial template \(P(e,t,Z)\) of explicit
+degree \(d\) and maximum phase degree \(k\), there are a fixed row
+\(b\in\Z^{1\times n}\setminus\{0\}\), a fixed integer polynomial
+matrix \(A(t)\) of degree at most \(k-1\) and polynomial integer
+initial vectors \(c_e\) such that
+\[
+  v'=A(t)v,\qquad v(0)=c_e,\qquad
+  bv(t)/\|b\|_2=P(e,t,Z(t)).
+\]
+The matrices commute at all times and every solution grows at most
+as \(O(1+t^d)\). For the encoded initial states both the true and
+best certifiable margins equal the corresponding margins of the
+scalar program, for the hyperplane \(bv=0\) and half-space \(bv<0\).
+\end{lemma}
+\begin{proof}
+Expand the template as a sum of \(m\) terms
+\(\operatorname{Re}(P_j(e,t)\exp(\ii Q_j(t)))\), using
+\(\sin u=(e^{\ii u}-e^{-\ii u})/(2\ii)\) and
+\(\cos u=(e^{\ii u}+e^{-\ii u})/2\).
+Here \(Q_j\) is an integer linear combination of the powers,
+and \(P_j\) has Gaussian rational coefficients. Choose an integer
+\(q>0\) clearing the denominators with \(q^2\ge m\).
+For each term take a complex block of size \(1+\deg_t P_j\),
+with unit superdiagonal shift \(N_j\),
+\[
+ u'_j=(N_j+\ii Q'_j(t)I)u_j,\qquad
+ u_{j,\ell}(0)=q\partial_t^\ell P_j(e,0)
+                   \quad(0\le\ell\le\deg_t P_j).
+\]
+The fundamental matrix is
+\(\exp(\ii Q_j(t))\sum_{\ell\ge0}t^\ell N_j^\ell/\ell!\),
+a rotation times a finite polynomial. Realify the blocks and sum
+their first real coordinates. Add \(q^2-m\) constant real coordinates
+initialized to zero with unit coefficients in the same row.
+Then \(bv=qP\) and \(\|b\|_2=q\). The block formulas give the
+degree, commutation and growth assertions.
+
+Each phase factor is a character of the original torus. Replacing
+the phases by arbitrary points gives a rational polynomial map
+\(V(t,c,z)\) satisfying the propagation identity of
+Section~\ref{sec:cert}. The equality of normalized outputs holds
+for every formal phase assignment when \(c=c_e\), by the character
+expansion. Thus the entire functions \(\rho(t)\) also agree.
+The true distances agree by the Euclidean distance formulas for a
+hyperplane and half-space. Proposition~\ref{prop:cert} gives equality
+of best proof margins even though the two invariant languages have
+different state variables.
+\end{proof}
+
+\begin{theorem}[Two regimes of verification]\label{t:systems}
+There is a fixed commuting integer polynomial system of matrix degree
+at most \(136\), with at most quadratic growth, for which the
+following hold.
+\begin{enumerate}
+\item Reachability of a fixed open half-space from an integer
+initial state is \(\Sigma^0_1\)-complete, and reachability of its
+boundary is \(\Sigma^0_1\)-hard. Both lower bounds use a single
+polynomial family of initial states.
+\item For every nonempty compact rational semialgebraic initial set
+and rational semialgebraic target graph the same-time Euclidean
+clearance is computable. Every strictly smaller nonnegative rational
+bound admits a rational semialgebraic invariant of strictly greater
+margin.
+\end{enumerate}
+In another fixed commuting integer polynomial system of degree at
+most \(159\), with polynomial growth, all right-c.e.\ values
+in \([0,1]\) occur as clearances to a fixed hyperplane never reached
+by the encoded trajectories, even with best proof margin zero.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:lift} to the unscaled \(F_e\).
+Strict reachability is semidecidable by rational sampling for every
+integer initial state. For the second assertion keep the expansion
+of the bounded term separate from that of \((ts-1)^2\), even when
+characters coincide. Only size-one blocks occur in the bounded term.
+Every larger block uses the highest phase alone or the zero frequency.
+Thus for arbitrary initial states, not just \(c_e\), the full state
+has the form
+\[
+            V(t,c,z)=U(c,z)+R(t,c,z_{\max}).
+\]
+If the target sections are eventually empty, both limiting distances
+are infinite. Otherwise choose semialgebraic initial parameters,
+formal phases and target points within \(1/t\) of the relaxed
+distance. We only need to match the highest phase exactly and the
+remaining phases to \(o(1)\). Indeed, choose bounded angle lifts
+of the moving phase targets on a final ray. Their derivatives
+tend to zero by the same local expansion as in
+Lemma~\ref{th:approach}. Starting at a large time, a forward
+move of length \(O(t^{1-j})\) crosses a multiple of \(2\pi\)
+in the difference of the degree-\(j\) phase and its target.
+Match degrees in increasing order. Later moves disturb all earlier
+matches by \(o(1)\), leaving the final one exact. Keeping the
+selected parameters and target points at the final time, the
+error in \(R\) vanishes and the error in \(U\) tends to zero by
+uniform continuity on the compact parameter and phase set.
+The true lower limit is therefore \(L\).
+Apply Proposition~\ref{prop:cert}.
+For the second system apply Lemma~\ref{lem:lift} to
+Theorem~\ref{t:univ} and use Corollary~\ref{c:loss}.
+\end{proof}
+
+\section{Conclusion}
+One common polynomial phase permits exact decision of strict
+negativity and root existence at arbitrary degree. With distinct
+monomial phases, sines alone suffice for undecidability at explicit
+degree two. The same quadratic inputs admit uniform approximate
+decisions on unbounded domains. More generally, a minimum exponent
+gap \(h\) allows explicit degree up to \(2h\). In this range the
+true distance on the nonnegative ray equals the supremal margin
+of semialgebraic inductive proofs. At arbitrary degree the latter
+remains computable even when the true distance is noncomputable.
+
+Several questions remain open. Do two distinct monomial phases
+suffice for either exact lower bound? At explicit degree one, can
+one decide root existence in general, or strict negativity on the
+nonnegative ray? For approximate decisions the gap bound need not
+be the last decidable degree. On the full line it extends to degree
+\(2h+1\) for finite \(h\). If the leading coefficient is nonzero
+on a phase patch, the odd leading power gives opposite signs on
+the two tails, hence both a negative value and a root. Otherwise
+that coefficient vanishes on the torus and can be dropped.
+Determining the first undecidable degrees for approximate decisions
+on the two domains remains open.
+
+\smallskip
+\noindent\emph{Research draft.} Developed with AI assistance.
+The reductions use fixed existential cutoffs. No small explicit
+instance or numerical value of those cutoffs is claimed.
+\clearpage
+\begin{thebibliography}{10}\small
+\setlength{\itemsep}{2pt}
+\bibitem{lac03} M. Laczkovich,
+\href{https://doi.org/10.1090/S0002-9939-02-06753-9}{The removal of
+\(\pi\) from some undecidable problems involving elementary functions},
+Proc. Amer. Math. Soc. 131 (2003).
+\bibitem{lac25} M. Laczkovich,
+\href{https://doi.org/10.4171/EM/532}{Schanuel's conjecture and the
+roots of elementary functions}, Elem. Math. 80 (2025).
+\bibitem{sun} Z.-W. Sun,
+\href{https://arxiv.org/abs/1704.03504}{Further results on Hilbert's
+tenth problem}, Sci. China Math. 64 (2021).
+\bibitem{lz} J. Y. Liu and T. Zhan,
+\href{https://matwbn.icm.edu.pl/ksiazki/aa/aa77/aa7746.pdf}{On sums
+of five almost equal prime squares}, Acta Arith. 77 (1996), Corollary 1.
+\bibitem{zz} D. Zeilberger and W. Zudilin,
+\href{https://arxiv.org/abs/1912.06345}{The irrationality measure of
+pi is at most 7.103205334137\ldots}, 2020 version.
+\bibitem{gt} B. Green and T. Tao,
+\href{https://arxiv.org/abs/0709.3562}{The quantitative behaviour of polynomial orbits on nilmanifolds},
+Ann. of Math. 175 (2012), 465--540, Theorem 1.9 (Leibman).
+\bibitem{inv} S. Almagor et al.,
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2020.107}{Invariants for continuous linear dynamical systems}, ICALP 2020.
+\bibitem{rich} D. Richardson, \href{https://doi.org/10.2307/2271358}{Some undecidable problems involving elementary functions of a real variable}, J. Symbolic Logic 33 (1968), 514--520.
+\bibitem{gao} S. Gao, J. Avigad and E.~M. Clarke,
+\href{https://doi.org/10.1007/978-3-642-31365-3_23}{\(\delta\)-Complete decision procedures for satisfiability over the reals},
+in \emph{Automated Reasoning (IJCAR 2012)}, LNCS 7364, 286--300.
+\bibitem{semialg} L. van den Dries, \emph{Tame Topology and O-minimal Structures}, Cambridge University Press, 1998.
+\bibitem{wald} M. Waldschmidt, \href{https://doi.org/10.1017/S1446788700021431}{Transcendence measures for exponentials and logarithms},
+J. Austral. Math. Soc. Ser. A 25 (1978), 445--465.
+\end{thebibliography}
+\end{document}
